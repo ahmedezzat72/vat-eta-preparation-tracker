@@ -783,5 +783,206 @@ $('btn-clear').addEventListener('click',function(){
 });
 render();
 </script>
+
+
+
+<!-- AHMED-EXCEL-EXPORT:START -->
+<script>
+(function(){
+"use strict";
+var APP_NAME="مكتب تجهيز القيمة المضافة والفوترة الإلكترونية", COLOR="#0F766E";
+function arDigits(s){return String(s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d)}).replace(/٫/g,".").replace(/٬/g,",");}
+function parseNum(raw){
+  if(raw==null) return null;
+  var s=arDigits(String(raw)).trim();
+  if(!s||s==="—"||s==="-"||s==="–") return null;
+  var pct=/[%٪]\s*$/.test(s); s=s.replace(/[%٪]\s*$/,"");
+  var neg=/^\(.*\)$/.test(s); s=s.replace(/^\(|\)$/g,"");
+  s=s.replace(/(EGP|ج\.?م\.?|جنيه|ر\.?س\.?|\$|€)/gi,"").replace(/,/g,"").trim();
+  if(!/^[+-]?\d+(\.\d+)?$/.test(s)) return null;
+  var n=parseFloat(s); if(neg)n=-Math.abs(n);
+  return {v:pct?n/100:n,pct:pct};
+}
+function txt(el){return el?el.textContent.replace(/\s+/g," ").trim():"";}
+function sheetName(name,used){
+  var n=(name||"تقرير").replace(/[\\\/\?\*\[\]:]/g," ").replace(/\s+/g," ").trim().slice(0,28)||"تقرير";
+  var base=n,i=2; while(used[n]){n=base.slice(0,25)+" "+(i++);} used[n]=1; return n;
+}
+function tableTitle(t,idx){
+  var cap=t.querySelector("caption"); if(cap&&txt(cap))return txt(cap);
+  var el=t;
+  for(var k=0;k<6&&el;k++){ el=el.parentElement; if(!el)break;
+    var h=el.querySelector(":scope > h1,:scope > h2,:scope > h3,:scope > h4");
+    if(h&&txt(h))return txt(h);
+    var prev=el.previousElementSibling;
+    if(prev&&/^H[1-4]$/.test(prev.tagName)&&txt(prev))return txt(prev);
+  }
+  return "جدول "+(idx+1);
+}
+function collectSheets(){
+  var sheets=[],used={};
+  var kpis=[];
+  document.querySelectorAll(".kpi,.kpi-card,[class*='kpi-'],.stat,.stat-card").forEach(function(k){
+    var lab=k.querySelector(".kpi-label,.label,small,h3,h4,p"),val=k.querySelector(".kpi-value,.value,strong,b,h2");
+    var l=txt(lab),v=txt(val);
+    if(l&&v&&l!==v&&kpis.length<40&&!kpis.some(function(x){return x[0]===l&&x[1]===v}))kpis.push([l,v]);
+  });
+  if(kpis.length)sheets.push({name:sheetName("ملخص Summary",used),headers:["المؤشر Indicator","القيمة Value"],rows:kpis,totalRow:-1});
+  document.querySelectorAll("table").forEach(function(t,idx){
+    var headCells=t.querySelectorAll("thead th");
+    var headers=[].map.call(headCells,txt);
+    var rows=[];
+    t.querySelectorAll("tbody tr").forEach(function(tr){
+      var cells=[].map.call(tr.querySelectorAll("td,th"),function(td){
+        var inp=td.querySelector("input,select,textarea");
+        return inp?String(inp.value).trim():txt(td);
+      });
+      if(cells.some(function(c){return c!==""}))rows.push(cells);
+    });
+    var foot=t.querySelectorAll("tfoot tr"),totalRow=-1;
+    foot.forEach(function(tr){
+      var cells=[].map.call(tr.querySelectorAll("td,th"),txt);
+      if(cells.some(function(c){return c!==""})){rows.push(cells);totalRow=rows.length-1;}
+    });
+    if(totalRow<0&&rows.length){
+      var last=rows[rows.length-1].join(" ");
+      if(/إجمالي|المجموع|total/i.test(last))totalRow=rows.length-1;
+    }
+    if(!headers.length&&rows.length){headers=rows[0].map(function(_,i){return "عمود "+(i+1)});}
+    if(rows.length&&headers.length)
+      sheets.push({name:sheetName(tableTitle(t,idx),used),headers:headers,rows:rows,totalRow:totalRow});
+  });
+  return sheets;
+}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function buildXml(sheets,dateStr){
+  var c=COLOR.replace("#","");
+  var out='<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">';
+  out+='<Styles>'
+    +'<Style ss:ID="title"><Font ss:Bold="1" ss:Size="14" ss:Color="#FFFFFF"/><Interior ss:Color="#'+c+'" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>'
+    +'<Style ss:ID="sub"><Font ss:Italic="1" ss:Size="10" ss:Color="#555555"/><Alignment ss:Horizontal="Center"/></Style>'
+    +'<Style ss:ID="head"><Font ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#'+c+'" ss:Pattern="Solid"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>'
+    +'<Style ss:ID="band"><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
+    +'<Style ss:ID="tot"><Font ss:Bold="1"/><Interior ss:Color="#FDE9C8" ss:Pattern="Solid"/></Style>'
+    +'<Style ss:ID="num"><NumberFormat ss:Format="#,##0.00"/></Style>'
+    +'<Style ss:ID="numb"><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
+    +'<Style ss:ID="pct"><NumberFormat ss:Format="0.0%"/></Style>'
+    +'<Style ss:ID="pctb"><NumberFormat ss:Format="0.0%"/><Interior ss:Color="#EEF4F2" ss:Pattern="Solid"/></Style>'
+    +'</Styles>';
+  sheets.forEach(function(sh){
+    var cols=sh.headers.length;
+    out+='<Worksheet ss:Name="'+esc(sh.name)+'"><Table>';
+    for(var i=0;i<cols;i++){
+      var w=Math.max(sh.headers[i].length,12);
+      sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[i]||"").length,42));});
+      out+='<Column ss:Width="'+(w*7.5)+'"/>';
+    }
+    out+='<Row ss:Height="26"><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="title"><Data ss:Type="String">'+esc(APP_NAME+" — "+sh.name)+'</Data></Cell></Row>';
+    out+='<Row><Cell ss:MergeAcross="'+(cols-1)+'" ss:StyleID="sub"><Data ss:Type="String">'+esc(dateStr+" | بيانات تجريبية SAMPLE — Ahmed Ezzat Ahmed")+'</Data></Cell></Row>';
+    out+='<Row ss:Height="30">'+sh.headers.map(function(h){return '<Cell ss:StyleID="head"><Data ss:Type="String">'+esc(h)+'</Data></Cell>'}).join("")+'</Row>';
+    sh.rows.forEach(function(r,ri){
+      var isTot=ri===sh.totalRow,band=ri%2===1;
+      out+='<Row>'+sh.headers.map(function(_,ci){
+        var v=r[ci]==null?"":r[ci],p=parseNum(v);
+        if(p)return '<Cell ss:StyleID="'+(isTot?"tot":(p.pct?(band?"pctb":"pct"):(band?"numb":"num")))+'"><Data ss:Type="Number">'+p.v+'</Data></Cell>';
+        return '<Cell'+(isTot?' ss:StyleID="tot"':(band?' ss:StyleID="band"':""))+'><Data ss:Type="String">'+esc(v)+'</Data></Cell>';
+      }).join("")+'</Row>';
+    });
+    out+='</Table><WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><PageSetup><Layout ss:Orientation="Landscape" ss:FitToPage="1"/><PageMargins ss:Top="0.4" ss:Bottom="0.4" ss:Left="0.3" ss:Right="0.3"/></PageSetup><Print><FitWidth>1</FitWidth><FitHeight>0</FitHeight></Print><FreezePanes/><FrozenNoSplit/><SplitHorizontal>3</SplitHorizontal><TopRowBottomPane>3</TopRowBottomPane><ActivePane>2</ActivePane></WorksheetOptions></Worksheet>';
+  });
+  return out+'</Workbook>';
+}
+function download(blob,name){
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},800);
+}
+function fileBase(){return APP_NAME.replace(/[\\\/:*?"<>|]/g,"").slice(0,40).trim().replace(/\s+/g,"-")+"-"+new Date().toISOString().slice(0,10);}
+function exportXml(sheets){
+  var xml=buildXml(sheets,new Date().toLocaleDateString("ar-EG"));
+  download(new Blob(["\ufeff"+xml],{type:"application/vnd.ms-excel;charset=utf-8"}),fileBase()+".xls");
+}
+function loadExcelJS(){
+  return new Promise(function(res,rej){
+    if(window.ExcelJS)return res(window.ExcelJS);
+    var s=document.createElement("script");
+    s.src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+    s.onload=function(){window.ExcelJS?res(window.ExcelJS):rej(new Error("no ExcelJS"));};
+    s.onerror=rej;document.head.appendChild(s);
+  });
+}
+function exportXlsx(sheets){
+  return loadExcelJS().then(function(ExcelJS){
+    var wb=new ExcelJS.Workbook();wb.creator="Ahmed Ezzat Ahmed";wb.created=new Date();
+    var argb="FF"+COLOR.replace("#","");
+    sheets.forEach(function(sh){
+      var ws=wb.addWorksheet(sh.name,{views:[{rightToLeft:true,state:"frozen",ySplit:3}]});
+      var cols=sh.headers.length;
+      ws.mergeCells(1,1,1,cols);
+      var t=ws.getCell(1,1);t.value=APP_NAME+" — "+sh.name;
+      t.font={bold:true,size:14,color:{argb:"FFFFFFFF"}};t.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}};
+      t.alignment={horizontal:"center",vertical:"center"};ws.getRow(1).height=28;
+      ws.mergeCells(2,1,2,cols);
+      var s=ws.getCell(2,1);s.value=new Date().toLocaleDateString("ar-EG")+" | بيانات تجريبية SAMPLE — Ahmed Ezzat Ahmed";
+      s.font={italic:true,size:10,color:{argb:"FF555555"}};s.alignment={horizontal:"center"};
+      sh.headers.forEach(function(h,i){
+        var c=ws.getCell(3,i+1);c.value=h;
+        c.font={bold:true,color:{argb:"FFFFFFFF"}};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:argb}};
+        c.alignment={horizontal:"center",vertical:"center",wrapText:true};
+        c.border={bottom:{style:"medium"}};
+      });
+      ws.getRow(3).height=32;
+      sh.rows.forEach(function(r,ri){
+        var isTot=ri===sh.totalRow,band=ri%2===1;
+        sh.headers.forEach(function(_,ci){
+          var c=ws.getCell(ri+4,ci+1),v=r[ci]==null?"":r[ci],p=parseNum(v);
+          if(p){c.value=p.v;c.numFmt=p.pct?"0.0%":"#,##0.00";}
+          else c.value=v;
+          c.border={top:{style:"thin",color:{argb:"FFD9E2DE"}},bottom:{style:"thin",color:{argb:"FFD9E2DE"}},left:{style:"thin",color:{argb:"FFD9E2DE"}},right:{style:"thin",color:{argb:"FFD9E2DE"}}};
+          if(isTot){c.font={bold:true};c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFFDE9C8"}};}
+          else if(band)c.fill={type:"pattern",pattern:"solid",fgColor:{argb:"FFEEF4F2"}};
+        });
+      });
+      ws.columns=sh.headers.map(function(h,i){
+        var w=Math.max(h.length,12);
+        sh.rows.forEach(function(r){w=Math.max(w,Math.min(String(r[i]||"").length,42));});
+        return {width:w+2};
+      });
+      ws.autoFilter={from:{row:3,column:1},to:{row:3+sh.rows.length,column:cols}};
+      ws.pageSetup={orientation:"landscape",fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+      ws.printTitleRows="1:3";
+    });
+    return wb.xlsx.writeBuffer();
+  }).then(function(buf){
+    download(new Blob([buf],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),fileBase()+".xlsx");
+  });
+}
+function doExport(btn){
+  var sheets=collectSheets();
+  if(!sheets.length){alert("لا توجد جداول للتصدير حاليًا | No tables to export");return;}
+  var old=btn.textContent;btn.disabled=true;btn.textContent="⏳ جارٍ إنشاء Excel…";
+  exportXlsx(sheets).catch(function(){exportXml(sheets);}).finally(function(){btn.disabled=false;btn.textContent=old;});
+}
+function init(){
+  if(document.getElementById("ahmedExcelExportBtn"))return;
+  var btn=document.createElement("button");
+  btn.id="ahmedExcelExportBtn";btn.type="button";
+  btn.textContent="📊 تصدير تقرير Excel";
+  btn.title="Export formatted Excel report";
+  btn.style.cssText="background:"+COLOR+";color:#fff;border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;min-height:44px;box-shadow:0 2px 8px rgba(0,0,0,.18)";
+  btn.addEventListener("click",function(){doExport(btn);});
+  var anchor=document.querySelector("#exportBtn,#btn-export,#btn-export-data,#btn-export-payroll,#printBtn,#btn-print");
+  if(anchor&&anchor.parentElement){anchor.parentElement.insertBefore(btn,anchor);}
+  else{
+    btn.style.cssText+=";position:fixed;bottom:16px;inset-inline-end:16px;z-index:9999";
+    document.body.appendChild(btn);
+  }
+}
+window.__ahmedExcelExport={parseNum:parseNum,collectSheets:collectSheets,buildXml:buildXml,doExport:doExport};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
+</script>
+<!-- AHMED-EXCEL-EXPORT:END -->
+
 </body>
 </html>

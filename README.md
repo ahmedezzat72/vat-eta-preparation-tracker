@@ -9,8 +9,8 @@
 حالة كل فاتورة إلكترونية من المسودة حتى القبول أو الإصلاح، إيصالات الخصم والتحصيل، والمستندات
 الناقصة بمسؤول وموعد — ورقم مجهز واحد واضح، وفحوصات صفرية تقولك قبل التسليم إن الملف متوازن.
 
-[![Live demo](https://img.shields.io/badge/Live_Demo-PLACEHOLDER_(not_yet_published)-0c3b2e)](#)
-**رابط العرض الحي (PLACEHOLDER — لسه ما اتنشرش):**
+[![Live demo](https://img.shields.io/badge/Live_Demo-open-0c3b2e)](https://ahmedezzat72.github.io/vat-eta-preparation-tracker/)
+**رابط العرض الحي:**
 https://ahmedezzat72.github.io/vat-eta-preparation-tracker/
 
 > ⚠️ **تنبيه مهم / Disclaimer:** هذه أداة **تجهيز بيانات فقط** — لا تُقدّم إقرارات ضريبية ولا تقدّم

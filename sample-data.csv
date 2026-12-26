@@ -1,0 +1,37 @@
+entity,id,date,ref,party,tax_id,net_or_base,rate,status,extra,notes
+sale,S1,2026-01-03,INV-1001,شركة النور للتجارة SAMPLE,100-200-301,125000,14,accepted,ETA-SAMPLE-0001,فاتورة مبيعات SAMPLE
+sale,S2,2026-01-05,INV-1002,مطاعم البستان SAMPLE,100-200-302,86400,14,accepted,ETA-SAMPLE-0002,
+sale,S3,2026-01-08,INV-1003,مكتبة الأمل SAMPLE,100-200-303,45250.50,14,uploaded,ETA-SAMPLE-0003,مرفوعة وبانتظار القبول
+sale,S4,2026-01-11,INV-1004,شركة الريان للخدمات SAMPLE,100-200-304,210000,14,accepted,ETA-SAMPLE-0004,
+sale,S5,2026-01-14,INV-1005,كافيه الياسمين SAMPLE,100-200-305,38900,14,ready,,جاهزة للرفع
+sale,S6,2026-01-17,INV-1006,شركة الصفا للمقاولات SAMPLE,100-200-306,320000,14,accepted,ETA-SAMPLE-0006,
+sale,S7,2026-01-20,INV-1007,متجر الهدى SAMPLE,100-200-307,15750,14,rejected,ETA-SAMPLE-0007,مرفوضة - مراجعة الرقم الضريبي
+sale,S8,2026-01-22,INV-1008,شركة النور للتجارة SAMPLE,100-200-301,64000,14,fix,ETA-SAMPLE-0008,تحتاج إصلاح كود صنف
+sale,S9,2026-01-25,INV-1009,عميل نقدي SAMPLE,,9800,14,draft,,مسودة لم تكتمل بياناتها
+sale,S10,2026-01-27,INV-1010,شركة الريان للخدمات SAMPLE,100-200-304,97500,13,accepted,ETA-SAMPLE-0010,نسبة مختلفة كافتراض قابل للتعديل
+purchase,P1,2026-01-04,PUR-501,مورد الأغذية SAMPLE,200-300-401,78000,14,received,yes,فاتورة إلكترونية مستلمة
+purchase,P2,2026-01-07,PUR-502,شركة التغليف SAMPLE,200-300-402,23400,14,received,yes,
+purchase,P3,2026-01-10,PUR-503,صيانة المعدات SAMPLE,200-300-403,18500,14,received,yes,خدمة صيانة
+purchase,P4,2026-01-13,PUR-504,مورد الأغذية SAMPLE,200-300-401,91500,14,received,yes,
+purchase,P5,2026-01-16,PUR-505,إيجار مخزن SAMPLE,200-300-405,30000,0,received,no,بدون ضريبة قيمة مضافة في المثال
+purchase,P6,2026-01-19,PUR-506,أدوات مكتبية SAMPLE,200-300-406,7250.75,14,copy,yes,صورة فقط - طلب الأصل الإلكتروني
+purchase,P7,2026-01-23,PUR-507,شركة النقل SAMPLE,200-300-407,14200,14,missing,no,فاتورة إلكترونية غير مستلمة بعد
+purchase,P8,2026-01-26,PUR-508,مورد الأغذية SAMPLE,200-300-401,55800,14,received,yes,
+withholding,W1,2026-01-10,WHT-01,صيانة المعدات SAMPLE,200-300-403,18500,5,issued,services:by-us,إيصال خصم صادر للمورد
+withholding,W2,2026-01-13,WHT-02,مورد الأغذية SAMPLE,200-300-401,91500,1,issued,goods:by-us,
+withholding,W3,2026-01-16,WHT-03,إيجار مخزن SAMPLE,200-300-405,30000,5,pending,services:by-us,الإيصال لم يصدر بعد
+withholding,W4,2026-01-11,WHT-04,شركة الريان للخدمات SAMPLE,100-200-304,210000,1,issued,goods:from-us,إيصال مستلم من العميل
+withholding,W5,2026-01-17,WHT-05,شركة الصفا للمقاولات SAMPLE,100-200-306,320000,1,pending,goods:from-us,بانتظار إيصال العميل
+withholding,W6,2026-01-23,WHT-06,شركة النقل SAMPLE,200-300-407,14200,5,missing,services:by-us,لا يوجد إيصال حتى الآن
+check,C1,2026-02-02,missing,الفاتورة الإلكترونية من شركة النقل SAMPLE,,0,0,missing,المحاسب,تؤثر على خصم ضريبة المدخلات في التجهيز
+check,C2,2026-02-02,missing,أصل فاتورة الأدوات المكتبية SAMPLE,,0,0,pending,المحاسب,وصلت صورة فقط
+check,C3,2026-02-03,missing,إيصال خصم شركة الصفا SAMPLE,,0,0,pending,المبيعات,متابعة العميل
+check,C4,2026-02-03,missing,تصحيح الرقم الضريبي لمتجر الهدى SAMPLE,,0,0,missing,المبيعات,سبب رفض الفاتورة
+check,C5,2026-02-04,missing,كود الصنف لفاتورة INV-1008 SAMPLE,,0,0,pending,المحاسب,
+check,C6,2026-02-04,missing,بيانات العميل النقدي لفاتورة INV-1009 SAMPLE,,0,0,pending,المبيعات,
+check,C7,2026-02-05,handoff,كشف فواتير المبيعات للفترة SAMPLE,,0,0,done,المحاسب,
+check,C8,2026-02-05,handoff,كشف فواتير المشتريات للفترة SAMPLE,,0,0,done,المحاسب,
+check,C9,2026-02-05,handoff,صور إيصالات الخصم والتحصيل SAMPLE,,0,0,pending,المحاسب,
+check,C10,2026-02-06,handoff,ملخص الفترة المجهز لمراجعة المكتب SAMPLE,,0,0,done,المحاسب,رقم مجهز للمراجعة وليس إقرارا
+check,C11,2026-02-06,handoff,قائمة المستندات الناقصة مع المسؤول SAMPLE,,0,0,done,المحاسب,
+check,C12,2026-02-06,handoff,تأكيد استلام المكتب الخارجي للملف SAMPLE,,0,0,pending,المكتب الخارجي SAMPLE,الإقرار والتقديم مسؤولية المكتب الخارجي

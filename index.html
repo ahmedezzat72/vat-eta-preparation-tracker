@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c3b2e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية — SAMPLE</title>
+<meta name="description" content="أداة SAMPLE لتجهيز بيانات ضريبة القيمة المضافة وحالة الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة قبل التسليم للمكتب الخارجي. ليست إقرارا ضريبيا ولا استشارة ضريبية.">
+<style>
+:root{
+  --emerald:#0c3b2e; --emerald2:#11503e; --brass:#c9a227; --brass2:#e6c65c;
+  --ivory:#f7f2e7; --paper:#fffdf6; --ink:#16241e; --muted:#5d6b62;
+  --line:#ddd2b8; --good:#1c7a4d; --warn:#b7791f; --bad:#b3261e; --info:#1d5f8a;
+  --radius:16px; --shadow:0 10px 30px rgba(12,59,46,.14);
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ivory);color:var(--ink);
+  font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;font-size:16px;line-height:1.65;
+  padding-left:var(--safe-l);padding-right:var(--safe-r);overflow-x:hidden}
+h1,h2,h3{font-family:Georgia,"Traditional Arabic","Times New Roman",serif;margin:0;line-height:1.35}
+button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px;border-radius:6px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 clamp(12px,3vw,28px)}
+header.hero{background:linear-gradient(150deg,var(--emerald) 55%,var(--emerald2));color:var(--ivory);
+  padding:calc(26px + var(--safe-t)) 0 22px;border-bottom:4px solid var(--brass)}
+.eyebrow{color:var(--brass2);font-weight:700;letter-spacing:.4px;font-size:.92rem}
+.hero h1{font-size:clamp(1.55rem,4.5vw,2.5rem);margin:.25rem 0}
+.hero p{margin:.3rem 0;max-width:62rem;color:#e9e2cf}
+.badge{display:inline-block;background:var(--brass);color:#241c04;font-weight:800;border-radius:999px;
+  padding:.1rem .8rem;font-size:.85rem;vertical-align:middle}
+.disclaimer{background:#fff4d6;border:1.5px solid var(--brass);border-radius:var(--radius);
+  padding:.8rem 1rem;margin:16px 0;font-weight:600}
+nav.tabs{position:sticky;top:0;z-index:30;background:var(--paper);border-bottom:1px solid var(--line);
+  box-shadow:0 4px 14px rgba(12,59,46,.08)}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px;scrollbar-width:thin}
+nav.tabs a{flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center;padding:.45rem .95rem;
+  border:1px solid var(--line);border-radius:999px;color:var(--emerald);text-decoration:none;font-weight:700;background:#fff}
+nav.tabs a:hover{background:var(--ivory)}
+section{margin:26px 0}
+.sec-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.sec-head h2{font-size:clamp(1.25rem,3vw,1.7rem);color:var(--emerald)}
+.sec-head p{margin:0;color:var(--muted);flex-basis:100%}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px}
+.kpi{background:linear-gradient(160deg,#fffdf6,#f3ead2);border:1px solid var(--line);border-top:4px solid var(--brass);
+  border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);min-width:0}
+.kpi .lab{color:var(--muted);font-weight:700;font-size:.92rem}
+.kpi .val{font-size:clamp(1.3rem,3.4vw,1.8rem);font-weight:800;color:var(--emerald);overflow-wrap:anywhere}
+.kpi .sub{color:var(--muted);font-size:.9rem}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr));gap:12px}
+.bar-row{display:grid;grid-template-columns:minmax(110px,34%) 1fr auto;gap:10px;align-items:center;margin:.55rem 0}
+.bar-track{background:#eee4cb;border-radius:999px;height:20px;overflow:hidden;min-width:0}
+.bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--emerald2),var(--brass));min-width:2px}
+.bar-fill.bad{background:linear-gradient(90deg,#8c1d18,var(--bad))}
+.bar-fill.warn{background:linear-gradient(90deg,#8a5d10,var(--warn))}
+.bar-fill.good{background:linear-gradient(90deg,#145c3a,var(--good))}
+.bar-num{font-weight:800;white-space:nowrap}
+.donut-wrap{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.donut{width:128px;height:128px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center}
+.donut>div{background:var(--paper);width:88px;height:88px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;color:var(--emerald);text-align:center;padding:4px}
+.attn{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.attn li{border-inline-start:5px solid var(--warn);background:#fff8e6;border-radius:10px;padding:.55rem .8rem}
+.attn li.bad{border-color:var(--bad);background:#fdecea}
+.attn li.good{border-color:var(--good);background:#e9f6ef}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.field{display:grid;gap:4px;min-width:0}
+.field label{font-weight:700;color:var(--emerald);font-size:.93rem}
+input,select,textarea{min-height:44px;padding:.5rem .7rem;border:1.5px solid var(--line);border-radius:10px;
+  background:#fff;color:var(--ink);font-size:16px;max-width:100%}
+.btn{min-height:44px;padding:.55rem 1.1rem;border-radius:999px;border:1.5px solid var(--emerald);
+  background:var(--emerald);color:#fff;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--emerald2)}
+.btn.ghost{background:#fff;color:var(--emerald)}
+.btn.brass{background:var(--brass);border-color:var(--brass);color:#241c04}
+.btn.danger{background:#fff;border-color:var(--bad);color:var(--bad)}
+.btn.small{min-height:44px;padding:.35rem .8rem;font-size:.92rem}
+.table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);
+  border-radius:var(--radius);background:#fff;box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:860px}
+th,td{padding:.6rem .7rem;border-bottom:1px solid #eee3c8;text-align:right;vertical-align:top}
+th{background:var(--emerald);color:#fff;position:sticky;top:0;white-space:nowrap}
+td.num,th.num{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:hover td{background:#fbf6e8}
+tfoot td{font-weight:800;background:#f3ead2}
+.pill{display:inline-block;border-radius:999px;padding:.08rem .65rem;font-weight:800;font-size:.86rem;white-space:nowrap}
+.pill.good{background:#dcf2e5;color:#145c3a}.pill.bad{background:#fbd9d6;color:#8c1d18}
+.pill.warn{background:#fdeec9;color:#7a5205}.pill.info{background:#dcecf7;color:#144a6e}
+.pill.muted{background:#e8e4d8;color:#4c554e}
+.row-actions{display:flex;gap:6px;flex-wrap:wrap}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+.summary-list{display:grid;gap:0}
+.summary-list .row{display:flex;justify-content:space-between;gap:14px;padding:.6rem .2rem;border-bottom:1px dashed var(--line)}
+.summary-list .row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.summary-list .row.total{font-size:1.12rem;color:var(--emerald);border-bottom:3px double var(--brass)}
+.check-ok{color:var(--good);font-weight:800}.check-bad{color:var(--bad);font-weight:800}
+footer{background:var(--emerald);color:#e9e2cf;margin-top:36px;padding:24px 0 calc(24px + var(--safe-b))}
+footer a{color:var(--brass2)}
+dialog{border:none;border-radius:18px;padding:0;max-width:min(640px,94vw);width:100%;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(12,59,46,.55)}
+.modal-body{padding:20px;max-height:86vh;overflow:auto}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:14px 0}
+.toast{position:fixed;inset-inline:16px;bottom:calc(16px + var(--safe-b));z-index:60;background:var(--emerald);
+  color:#fff;border-radius:12px;padding:.8rem 1rem;font-weight:700;box-shadow:var(--shadow);display:none}
+.toast.show{display:block}
+@media (max-width:560px){
+  .bar-row{grid-template-columns:1fr;gap:2px}
+  .bar-num{white-space:normal}
+  .toolbar .field{flex:1 1 100%}
+  .toolbar .btn{flex:1 1 auto;justify-content:center}
+}
+@media print{
+  nav.tabs,.toolbar,.row-actions,.no-print{display:none!important}
+  body{background:#fff}
+  header.hero{background:#fff;color:#000;border-bottom:2px solid #000}
+  .hero p{color:#333}
+  .card,.kpi,.table-scroll{box-shadow:none}
+  section{margin:14px 0}
+  body.print-handoff section:not(#handoff){display:none!important}
+  body.print-handoff header.hero,body.print-handoff footer{display:none!important}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">أحمد عزت أحمد — محاسب · القاهرة وعن بُعد <span class="badge">SAMPLE</span></div>
+    <h1>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية</h1>
+    <p>نظام تجهيز بيانات للفترة: فواتير مبيعات ومشتريات، متابعة حالة رفع الفواتير الإلكترونية حتى القبول أو الإصلاح،
+    إيصالات الخصم والتحصيل، المستندات الناقصة، وحزمة تسليم مرتبة للمكتب الخارجي — بفحوصات صفرية قبل التسليم.</p>
+    <p>الفترة المجهزة في المثال: <b>يناير 2026 SAMPLE</b> · شركة المثال SAMPLE · كل الأسماء والأرقام خيالية للعرض فقط.</p>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="أقسام النظام">
+  <div class="wrap">
+    <a href="#dashboard">لوحة الفترة</a><a href="#sales">فواتير المبيعات</a>
+    <a href="#purchases">فواتير المشتريات</a><a href="#withholding">إيصالات الخصم</a>
+    <a href="#checklist">المستندات والتسليم</a><a href="#handoff">حزمة التسليم</a>
+    <a href="#checks">الفحوصات الصفرية</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <div class="disclaimer" role="note">
+    ⚠️ تنبيه مهم: هذه أداة <b>تجهيز بيانات فقط</b> — لا تُقدّم إقرارات ضريبية ولا تقدّم استشارة ضريبية،
+    والرقم النهائي هنا «مجهز لمراجعة المكتب» وليس إقرارًا ولا مبلغًا واجب السداد بذاته.
+    تقديم الإقرار مسؤولية المكتب الخارجي / المستشار الضريبي المؤهل، وكل النسب (مثل 14% و1% و5%)
+    افتراضات قابلة للتعديل يجب تأكيدها مع المكتب. بيانات SAMPLE خيالية بالكامل.
+  </div>
+
+  <section id="dashboard">
+    <div class="sec-head"><h2>لوحة الفترة المجهزة</h2>
+      <p>المؤشرات والرسوم والجداول تتحرك معًا مع الفلاتر. جرّب البحث أو الشهر أو حالة الفاتورة الإلكترونية.</p></div>
+    <div class="card toolbar" role="search">
+      <div class="field" style="flex:2 1 220px"><label for="f-q">بحث (عميل / مورد / رقم فاتورة / بند)</label>
+        <input id="f-q" type="search" placeholder="اكتب للبحث…"></div>
+      <div class="field"><label for="f-month">الشهر</label><select id="f-month"></select></div>
+      <div class="field"><label for="f-status">حالة فاتورة المبيعات الإلكترونية</label>
+        <select id="f-status">
+          <option value="">كل الحالات</option><option value="draft">مسودة</option>
+          <option value="ready">جاهزة للرفع</option><option value="uploaded">مرفوعة</option>
+          <option value="accepted">مقبولة</option><option value="rejected">مرفوضة</option>
+          <option value="fix">تحتاج إصلاح</option>
+        </select></div>
+      <button class="btn ghost" id="btn-clear-filters" type="button">مسح الفلاتر</button>
+    </div>
+    <div class="kpis" id="kpis" style="margin-top:12px"></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h3>ضريبة المخرجات والمدخلات والرقم المجهز</h3><div id="chart-vat"></div>
+        <p class="sub" style="color:var(--muted)">الرقم المجهز = ضريبة المخرجات − ضريبة المدخلات الداخلة في التجهيز للخصم، لمراجعة المكتب الخارجي.</p></div>
+      <div class="card"><h3>حالة الفواتير الإلكترونية للمبيعات</h3><div id="chart-status"></div></div>
+      <div class="card"><h3>إيصالات الخصم والتحصيل (منفصلة عن القيمة المضافة)</h3><div id="chart-wht"></div></div>
+      <div class="card"><h3>جاهزية حزمة التسليم</h3><div class="donut-wrap">
+        <div class="donut" id="donut" role="img" aria-label="نسبة جاهزية حزمة التسليم"><div id="donut-val">—</div></div>
+        <div id="readiness-text"></div></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>يحتاج انتباهك قبل التسليم</h3>
+      <ul class="attn" id="attention"></ul></div>
+    <div class="card toolbar no-print" style="margin-top:12px">
+      <button class="btn brass" id="btn-export-data" type="button">تصدير CSV</button>
+      <label class="btn ghost" for="file-import" style="cursor:pointer">استيراد CSV</label>
+      <input id="file-import" type="file" accept=".csv,text/csv" hidden>
+      <button class="btn ghost" id="btn-print" type="button">طباعة الكل</button>
+      <button class="btn ghost" id="btn-restore" type="button">استعادة SAMPLE</button>
+      <button class="btn danger" id="btn-clear" type="button">مسح كل البيانات</button>
+      <span style="color:var(--muted)">البيانات محفوظة في متصفحك فقط (localStorage) ولا تُرسل لأي خادم.</span>
+    </div>
+  </section>
+
+  <section id="sales">
+    <div class="sec-head"><h2>فواتير المبيعات وحالة الفوترة الإلكترونية</h2>
+      <button class="btn" data-add="sale" type="button">+ إضافة فاتورة مبيعات</button>
+      <p>الصافي والنسبة قابلان للتعديل في كل فاتورة، والضريبة والإجمالي يُحسبان فورًا. الحالة: مسودة ← جاهزة للرفع ← مرفوعة ← مقبولة / مرفوضة / تحتاج إصلاح.</p></div>
+    <div class="table-scroll"><table id="tbl-sales" aria-label="فواتير المبيعات"></table></div>
+  </section>
+
+  <section id="purchases">
+    <div class="sec-head"><h2>فواتير المشتريات وضريبة المدخلات</h2>
+      <button class="btn" data-add="purchase" type="button">+ إضافة فاتورة مشتريات</button>
+      <p>«داخلة في التجهيز للخصم» تعني أن ضريبة مدخلاتها دخلت الرقم المجهز لمراجعة المكتب — القرار النهائي للمكتب الخارجي.</p></div>
+    <div class="table-scroll"><table id="tbl-purchases" aria-label="فواتير المشتريات"></table></div>
+  </section>
+
+  <section id="withholding">
+    <div class="sec-head"><h2>إيصالات الخصم والتحصيل</h2>
+      <button class="btn" data-add="withholding" type="button">+ إضافة إيصال خصم</button>
+      <p>متابعة منفصلة: ما خصمناه من موردين وما اتخصم منا لدى عملاء، وحالة كل إيصال. لا تدخل في رقم القيمة المضافة المجهز.</p></div>
+    <div class="table-scroll"><table id="tbl-withholding" aria-label="إيصالات الخصم والتحصيل"></table></div>
+  </section>
+
+  <section id="checklist">
+    <div class="sec-head"><h2>المستندات الناقصة وقائمة التسليم</h2>
+      <button class="btn" data-add="check" type="button">+ إضافة بند</button>
+      <p>كل مستند ناقص له مسؤول وموعد، وكل بند تسليم للمكتب الخارجي له حالة واضحة قبل إرسال الملف.</p></div>
+    <div class="table-scroll"><table id="tbl-checks" aria-label="المستندات الناقصة وقائمة التسليم"></table></div>
+  </section>
+
+  <section id="handoff">
+    <div class="sec-head"><h2>حزمة التسليم للمكتب الخارجي</h2>
+      <p>ملخص الفترة المجهز كما سيصل للمكتب للمراجعة — ليس إقرارًا ضريبيًا.</p></div>
+    <div class="card">
+      <div class="summary-list" id="handoff-summary"></div>
+      <div class="toolbar no-print" style="margin-top:14px">
+        <button class="btn brass" id="btn-copy-handoff" type="button">نسخ ملخص التسليم</button>
+        <button class="btn ghost" id="btn-print-handoff" type="button">طباعة حزمة التسليم فقط</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="checks">
+    <div class="sec-head"><h2>الفحوصات الصفرية</h2>
+      <p>كل فرق يجب أن يكون صفرًا قبل التسليم؛ أي رقم غير الصفر يعني خطأ في الإدخال يجب مراجعته.</p></div>
+    <div class="table-scroll"><table id="tbl-zero" aria-label="الفحوصات الصفرية" style="min-width:560px"></table></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>أحمد عزت أحمد</b> — محاسب، القاهرة وعن بُعد. نظام مصمم محاسبيًا كعرض ويب تفاعلي ببيانات SAMPLE خيالية،
+    بُني بمساعدة الذكاء الاصطناعي. تجهيز بيانات فقط: لا تقديم إقرارات ولا استشارة ضريبية.</p>
+    <p>الملف المرافق: <b>vat-eta-preparation-tracker.xlsx</b> (7 شيتات عربية، أصفر = إدخال، أزرق = معادلة).</p>
+  </div>
+</footer>
+
+<dialog id="modal" aria-labelledby="modal-title">
+  <div class="modal-body">
+    <h3 id="modal-title">إضافة</h3>
+    <form id="modal-form" method="dialog">
+      <div class="form-grid" id="modal-fields"></div>
+      <div class="toolbar">
+        <button class="btn" type="submit" id="modal-save">حفظ</button>
+        <button class="btn ghost" type="button" id="modal-cancel">إلغاء</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/*PURE-BEGIN*/
+function r2(n){return Math.round((Number(n)||0)*100)/100;}
+function vatOf(row){return r2((Number(row.net)||0)*(Number(row.rate)||0)/100);}
+function grossOf(row){return r2((Number(row.net)||0)+vatOf(row));}
+function sumBy(rows,fn){return r2(rows.reduce(function(a,r){return a+fn(r);},0));}
+var SALE_STATUSES=['draft','ready','uploaded','accepted','rejected','fix'];
+var CHECK_STATUSES=['done','pending','missing','na'];
+function summarize(st){
+  var sales=st.sales||[], purchases=st.purchases||[], wht=st.withholding||[], checks=st.checks||[];
+  var outVat=sumBy(sales,vatOf);
+  var inAll=sumBy(purchases,vatOf);
+  var inDed=sumBy(purchases.filter(function(p){return p.extra==='yes';}),vatOf);
+  var inNon=sumBy(purchases.filter(function(p){return p.extra!=='yes';}),vatOf);
+  var netPosition=r2(outVat-inDed);
+  var statusCounts={}; SALE_STATUSES.forEach(function(s){statusCounts[s]=0;});
+  sales.forEach(function(s){if(statusCounts.hasOwnProperty(s.status))statusCounts[s.status]++;});
+  var checkCounts={}; CHECK_STATUSES.forEach(function(s){checkCounts[s]=0;});
+  checks.forEach(function(c){if(checkCounts.hasOwnProperty(c.status))checkCounts[c.status]++;});
+  function whtDir(dir){return sumBy(wht.filter(function(w){return String(w.extra||'').split(':')[1]===dir;}),vatOf);}
+  function whtType(t){return sumBy(wht.filter(function(w){return String(w.extra||'').split(':')[0]===t;}),vatOf);}
+  return {
+    salesCount:sales.length, purchasesCount:purchases.length,
+    whtCount:wht.length, checksCount:checks.length,
+    salesNet:sumBy(sales,function(s){return Number(s.net)||0;}),
+    salesGross:sumBy(sales,grossOf),
+    purchasesNet:sumBy(purchases,function(p){return Number(p.net)||0;}),
+    purchasesGross:sumBy(purchases,grossOf),
+    outputVat:outVat, inputVatAll:inAll, inputVatDeductible:inDed, inputVatNonDeductible:inNon,
+    acceptedVat:sumBy(sales.filter(function(s){return s.status==='accepted';}),vatOf),
+    netPosition:netPosition,
+    positionLabel:netPosition>0?'مستحق مجهز لمراجعة المكتب':(netPosition<0?'فائض/قابل للترحيل مجهز لمراجعة المكتب':'لا شيء مجهز'),
+    statusCounts:statusCounts, checkCounts:checkCounts,
+    needsAttention:statusCounts.rejected+statusCounts.fix+statusCounts.draft,
+    acceptanceRate:sales.length?r2(statusCounts.accepted/sales.length*100):0,
+    whtByUs:whtDir('by-us'), whtFromUs:whtDir('from-us'), whtTotal:sumBy(wht,vatOf),
+    whtGoods:whtType('goods'), whtServices:whtType('services'), whtOther:whtType('other'),
+    whtPending:wht.filter(function(w){return w.status!=='issued';}).length,
+    readiness:checks.length?r2(checkCounts.done/checks.length*100):0,
+    missingDocs:checks.filter(function(c){return c.ref==='missing'&&c.status!=='done'&&c.status!=='na';}).length
+  };
+}
+function zeroChecks(st){
+  var s=summarize(st);
+  var statusSum=SALE_STATUSES.reduce(function(a,k){return a+s.statusCounts[k];},0);
+  var checkSum=CHECK_STATUSES.reduce(function(a,k){return a+s.checkCounts[k];},0);
+  return [
+    {label:'مبيعات: الإجمالي − (الصافي + ضريبة المخرجات)',diff:r2(s.salesGross-s.salesNet-s.outputVat)},
+    {label:'مشتريات: الإجمالي − (الصافي + ضريبة المدخلات)',diff:r2(s.purchasesGross-s.purchasesNet-s.inputVatAll)},
+    {label:'مدخلات: الكل − (داخلة في التجهيز + غير داخلة)',diff:r2(s.inputVatAll-s.inputVatDeductible-s.inputVatNonDeductible)},
+    {label:'الرقم المجهز − (المخرجات − المدخلات الداخلة)',diff:r2(s.netPosition-(s.outputVat-s.inputVatDeductible))},
+    {label:'حالات فواتير المبيعات: مجموع الحالات − عدد الفواتير',diff:statusSum-s.salesCount},
+    {label:'خصم: الكل − (خصمناه من موردين + اتخصم منا)',diff:r2(s.whtTotal-s.whtByUs-s.whtFromUs)},
+    {label:'خصم: الكل − (سلع + خدمات + أخرى)',diff:r2(s.whtTotal-s.whtGoods-s.whtServices-s.whtOther)},
+    {label:'قائمة المستندات: مجموع الحالات − عدد البنود',diff:checkSum-s.checksCount}
+  ];
+}
+function csvCell(v){
+  v=(v===null||v===undefined)?'':String(v);
+  return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+}
+function stateToCSV(st){
+  var lines=['entity,id,date,ref,party,tax_id,net_or_base,rate,status,extra,notes'];
+  function push(entity,r){
+    lines.push([entity,r.id,r.date,r.ref,r.party,r.taxId||'',r.net,r.rate,r.status,r.extra||'',r.notes||'']
+      .map(csvCell).join(','));
+  }
+  (st.sales||[]).forEach(function(r){push('sale',r);});
+  (st.purchases||[]).forEach(function(r){push('purchase',r);});
+  (st.withholding||[]).forEach(function(r){push('withholding',r);});
+  (st.checks||[]).forEach(function(r){push('check',r);});
+  return lines.join('\n')+'\n';
+}
+function parseCSVRows(text){
+  var rows=[],row=[],cell='',inQ=false,i,c;
+  text=String(text||'').replace(/^\uFEFF/,'');
+  for(i=0;i<text.length;i++){
+    c=text[i];
+    if(inQ){
+      if(c==='"'){if(text[i+1]==='"'){cell+='"';i++;}else{inQ=false;}}
+      else{cell+=c;}
+    }else if(c==='"'){inQ=true;}
+    else if(c===','){row.push(cell);cell='';}
+    else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      row.push(cell);cell='';
+      if(row.length>1||row[0]!=='')rows.push(row);
+      row=[];
+    }else{cell+=c;}
+  }
+  row.push(cell);
+  if(row.length>1||row[0]!=='')rows.push(row);
+  return rows;
+}
+function parseCSV(text){
+  var rows=parseCSVRows(text);
+  if(!rows.length)throw new Error('empty csv');
+  var head=rows[0].map(function(h){return h.trim();});
+  var need=['entity','id','date','ref','party','tax_id','net_or_base','rate','status','extra','notes'];
+  need.forEach(function(k){if(head.indexOf(k)<0)throw new Error('missing column '+k);});
+  var st={sales:[],purchases:[],withholding:[],checks:[]};
+  var map={sale:'sales',purchase:'purchases',withholding:'withholding',check:'checks'};
+  rows.slice(1).forEach(function(cols){
+    var o={}; head.forEach(function(h,i){o[h]=(cols[i]||'').trim();});
+    if(!map[o.entity])return;
+    st[map[o.entity]].push({id:o.id||('X'+Math.random().toString(36).slice(2,8)),date:o.date,ref:o.ref,
+      party:o.party,taxId:o.tax_id,net:Number(o.net_or_base)||0,rate:Number(o.rate)||0,
+      status:o.status,extra:o.extra,notes:o.notes});
+  });
+  return st;
+}
+function filterState(st,q,month,status){
+  q=String(q||'').trim().toLowerCase();
+  function match(r){
+    if(month&&String(r.date||'').slice(0,7)!==month)return false;
+    if(!q)return true;
+    return [r.ref,r.party,r.taxId,r.notes,r.extra].join(' ').toLowerCase().indexOf(q)>=0;
+  }
+  return {
+    sales:(st.sales||[]).filter(function(r){return match(r)&&(!status||r.status===status);}),
+    purchases:(st.purchases||[]).filter(match),
+    withholding:(st.withholding||[]).filter(match),
+    checks:(st.checks||[]).filter(function(r){
+      if(!q)return true;
+      return [r.ref,r.party,r.extra,r.notes].join(' ').toLowerCase().indexOf(q)>=0;
+    })
+  };
+}
+/*PURE-END*/
+
+var SEED = {
+  sales:[
+    {id:'S1',date:'2026-01-03',ref:'INV-1001',party:'شركة النور للتجارة SAMPLE',taxId:'100-200-301',net:125000,rate:14,status:'accepted',extra:'ETA-SAMPLE-0001',notes:'فاتورة مبيعات SAMPLE'},
+    {id:'S2',date:'2026-01-05',ref:'INV-1002',party:'مطاعم البستان SAMPLE',taxId:'100-200-302',net:86400,rate:14,status:'accepted',extra:'ETA-SAMPLE-0002',notes:''},
+    {id:'S3',date:'2026-01-08',ref:'INV-1003',party:'مكتبة الأمل SAMPLE',taxId:'100-200-303',net:45250.50,rate:14,status:'uploaded',extra:'ETA-SAMPLE-0003',notes:'مرفوعة وبانتظار القبول'},
+    {id:'S4',date:'2026-01-11',ref:'INV-1004',party:'شركة الريان للخدمات SAMPLE',taxId:'100-200-304',net:210000,rate:14,status:'accepted',extra:'ETA-SAMPLE-0004',notes:''},
+    {id:'S5',date:'2026-01-14',ref:'INV-1005',party:'كافيه الياسمين SAMPLE',taxId:'100-200-305',net:38900,rate:14,status:'ready',extra:'',notes:'جاهزة للرفع'},
+    {id:'S6',date:'2026-01-17',ref:'INV-1006',party:'شركة الصفا للمقاولات SAMPLE',taxId:'100-200-306',net:320000,rate:14,status:'accepted',extra:'ETA-SAMPLE-0006',notes:''},
+    {id:'S7',date:'2026-01-20',ref:'INV-1007',party:'متجر الهدى SAMPLE',taxId:'100-200-307',net:15750,rate:14,status:'rejected',extra:'ETA-SAMPLE-0007',notes:'مرفوضة - مراجعة الرقم الضريبي'},
+    {id:'S8',date:'2026-01-22',ref:'INV-1008',party:'شركة النور للتجارة SAMPLE',taxId:'100-200-301',net:64000,rate:14,status:'fix',extra:'ETA-SAMPLE-0008',notes:'تحتاج إصلاح كود صنف'},
+    {id:'S9',date:'2026-01-25',ref:'INV-1009',party:'عميل نقدي SAMPLE',taxId:'',net:9800,rate:14,status:'draft',extra:'',notes:'مسودة لم تكتمل بياناتها'},
+    {id:'S10',date:'2026-01-27',ref:'INV-1010',party:'شركة الريان للخدمات SAMPLE',taxId:'100-200-304',net:97500,rate:13,status:'accepted',extra:'ETA-SAMPLE-0010',notes:'نسبة مختلفة كافتراض قابل للتعديل'}
+  ],
+  purchases:[
+    {id:'P1',date:'2026-01-04',ref:'PUR-501',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:78000,rate:14,status:'received',extra:'yes',notes:'فاتورة إلكترونية مستلمة'},
+    {id:'P2',date:'2026-01-07',ref:'PUR-502',party:'شركة التغليف SAMPLE',taxId:'200-300-402',net:23400,rate:14,status:'received',extra:'yes',notes:''},
+    {id:'P3',date:'2026-01-10',ref:'PUR-503',party:'صيانة المعدات SAMPLE',taxId:'200-300-403',net:18500,rate:14,status:'received',extra:'yes',notes:'خدمة صيانة'},
+    {id:'P4',date:'2026-01-13',ref:'PUR-504',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:91500,rate:14,status:'received',extra:'yes',notes:''},
+    {id:'P5',date:'2026-01-16',ref:'PUR-505',party:'إيجار مخزن SAMPLE',taxId:'200-300-405',net:30000,rate:0,status:'received',extra:'no',notes:'بدون ضريبة قيمة مضافة في المثال'},
+    {id:'P6',date:'2026-01-19',ref:'PUR-506',party:'أدوات مكتبية SAMPLE',taxId:'200-300-406',net:7250.75,rate:14,status:'copy',extra:'yes',notes:'صورة فقط - طلب الأصل الإلكتروني'},
+    {id:'P7',date:'2026-01-23',ref:'PUR-507',party:'شركة النقل SAMPLE',taxId:'200-300-407',net:14200,rate:14,status:'missing',extra:'no',notes:'فاتورة إلكترونية غير مستلمة بعد'},
+    {id:'P8',date:'2026-01-26',ref:'PUR-508',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:55800,rate:14,status:'received',extra:'yes',notes:''}
+  ],
+  withholding:[
+    {id:'W1',date:'2026-01-10',ref:'WHT-01',party:'صيانة المعدات SAMPLE',taxId:'200-300-403',net:18500,rate:5,status:'issued',extra:'services:by-us',notes:'إيصال خصم صادر للمورد'},
+    {id:'W2',date:'2026-01-13',ref:'WHT-02',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:91500,rate:1,status:'issued',extra:'goods:by-us',notes:''},
+    {id:'W3',date:'2026-01-16',ref:'WHT-03',party:'إيجار مخزن SAMPLE',taxId:'200-300-405',net:30000,rate:5,status:'pending',extra:'services:by-us',notes:'الإيصال لم يصدر بعد'},
+    {id:'W4',date:'2026-01-11',ref:'WHT-04',party:'شركة الريان للخدمات SAMPLE',taxId:'100-200-304',net:210000,rate:1,status:'issued',extra:'goods:from-us',notes:'إيصال مستلم من العميل'},
+    {id:'W5',date:'2026-01-17',ref:'WHT-05',party:'شركة الصفا للمقاولات SAMPLE',taxId:'100-200-306',net:320000,rate:1,status:'pending',extra:'goods:from-us',notes:'بانتظار إيصال العميل'},
+    {id:'W6',date:'2026-01-23',ref:'WHT-06',party:'شركة النقل SAMPLE',taxId:'200-300-407',net:14200,rate:5,status:'missing',extra:'services:by-us',notes:'لا يوجد إيصال حتى الآن'}
+  ],
+  checks:[
+    {id:'C1',date:'2026-02-02',ref:'missing',party:'الفاتورة الإلكترونية من شركة النقل SAMPLE',taxId:'',net:0,rate:0,status:'missing',extra:'المحاسب',notes:'تؤثر على خصم ضريبة المدخلات في التجهيز'},
+    {id:'C2',date:'2026-02-02',ref:'missing',party:'أصل فاتورة الأدوات المكتبية SAMPLE',taxId:'',net:0,rate:0,status:'pending',extra:'المحاسب',notes:'وصلت صورة فقط'},
+    {id:'C3',date:'2026-02-03',ref:'missing',party:'إيصال خصم شركة الصفا SAMPLE',taxId:'',net:0,rate:0,status:'pending',extra:'المبيعات',notes:'متابعة العميل'},
+    {id:'C4',date:'2026-02-03',ref:'missing',party:'تصحيح الرقم الضريبي لمتجر الهدى SAMPLE',taxId:'',net:0,rate:0,status:'missing',extra:'المبيعات',notes:'سبب رفض الفاتورة'},
+    {id:'C5',date:'2026-02-04',ref:'missing',party:'كود الصنف لفاتورة INV-1008 SAMPLE',taxId:'',net:0,rate:0,status:'pending',extra:'المحاسب',notes:''},
+    {id:'C6',date:'2026-02-04',ref:'missing',party:'بيانات العميل النقدي لفاتورة INV-1009 SAMPLE',taxId:'',net:0,rate:0,status:'pending',extra:'المبيعات',notes:''},
+    {id:'C7',date:'2026-02-05',ref:'handoff',party:'كشف فواتير المبيعات للفترة SAMPLE',taxId:'',net:0,rate:0,status:'done',extra:'المحاسب',notes:''},
+    {id:'C8',date:'2026-02-05',ref:'handoff',party:'كشف فواتير المشتريات للفترة SAMPLE',taxId:'',net:0,rate:0,status:'done',extra:'المحاسب',notes:''},
+    {id:'C9',date:'2026-02-05',ref:'handoff',party:'صور إيصالات الخصم والتحصيل SAMPLE',taxId:'',net:0,rate:0,status:'pending',extra:'المحاسب',notes:''},
+    {id:'C10',date:'2026-02-06',ref:'handoff',party:'ملخص الفترة المجهز لمراجعة المكتب SAMPLE',taxId:'',net:0,rate:0,status:'done',extra:'المحاسب',notes:'رقم مجهز للمراجعة وليس إقرارا'},
+    {id:'C11',date:'2026-02-06',ref:'handoff',party:'قائمة المستندات الناقصة مع المسؤول SAMPLE',taxId:'',net:0,rate:0,status:'done',extra:'المحاسب',notes:''},
+    {id:'C12',date:'2026-02-06',ref:'handoff',party:'تأكيد استلام المكتب الخارجي للملف SAMPLE',taxId:'',net:0,rate:0,status:'pending',extra:'المكتب الخارجي SAMPLE',notes:'الإقرار والتقديم مسؤولية المكتب الخارجي'}
+  ]
+};
+/* ===== App state ===== */
+var LS_KEY='vatEtaPreparationTrackerV1';
+var SALE_LABEL={draft:'مسودة',ready:'جاهزة للرفع',uploaded:'مرفوعة',accepted:'مقبولة',rejected:'مرفوضة',fix:'تحتاج إصلاح'};
+var SALE_CLASS={draft:'muted',ready:'info',uploaded:'warn',accepted:'good',rejected:'bad',fix:'warn'};
+var DOC_LABEL={received:'مستلمة',copy:'صورة فقط',missing:'ناقصة'};
+var DOC_CLASS={received:'good',copy:'warn',missing:'bad'};
+var WHT_LABEL={issued:'صادر/مستلم',pending:'قيد الانتظار',missing:'ناقص'};
+var WHT_CLASS={issued:'good',pending:'warn',missing:'bad'};
+var CHECK_LABEL={done:'تم',pending:'قيد الانتظار',missing:'ناقص',na:'لا ينطبق'};
+var CHECK_CLASS={done:'good',pending:'warn',missing:'bad',na:'muted'};
+var CAT_LABEL={missing:'مستند ناقص',handoff:'تسليم للمكتب'};
+var WHT_EXTRA_LABEL={'goods:by-us':'سلع — خصمناه من مورد','services:by-us':'خدمات — خصمناه من مورد',
+  'other:by-us':'أخرى — خصمناه من مورد','goods:from-us':'سلع — اتخصم منا',
+  'services:from-us':'خدمات — اتخصم منا','other:from-us':'أخرى — اتخصم منا'};
+var ENTITY_KEY={sale:'sales',purchase:'purchases',withholding:'withholding',check:'checks'};
+var ENTITY_NAME={sale:'فاتورة مبيعات',purchase:'فاتورة مشتريات',withholding:'إيصال خصم',check:'بند مستندات/تسليم'};
+
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function loadState(){
+  try{
+    var raw=localStorage.getItem(LS_KEY);
+    if(raw){var st=JSON.parse(raw);
+      if(st&&st.sales&&st.purchases&&st.withholding&&st.checks)return st;}
+  }catch(e){}
+  return clone(SEED);
+}
+var state=loadState();
+function saveState(){try{localStorage.setItem(LS_KEY,JSON.stringify(state));}catch(e){}}
+function esc(v){return String(v===null||v===undefined?'':v)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function fmt(n){return (Number(n)||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function $(id){return document.getElementById(id);}
+function toast(msg){var t=$('toast');t.textContent=msg;t.className='toast show';
+  setTimeout(function(){t.className='toast';},3200);}
+function pill(label,cls){return '<span class="pill '+(cls||'muted')+'">'+esc(label)+'</span>';}
+function actions(entity,id){
+  return '<div class="row-actions"><button class="btn ghost small" type="button" data-edit="'+entity+':'+esc(id)+'">تعديل</button>'+
+    '<button class="btn danger small" type="button" data-del="'+entity+':'+esc(id)+'">حذف</button></div>';
+}
+function bar(label,value,max,cls,suffix){
+  var pct=max>0?Math.max(0,Math.min(100,Math.abs(value)/max*100)):0;
+  return '<div class="bar-row"><span>'+esc(label)+'</span><div class="bar-track">'+
+    '<div class="bar-fill '+(cls||'')+'" style="width:'+pct+'%"></div></div>'+
+    '<span class="bar-num">'+esc(suffix!==undefined?suffix:fmt(value))+'</span></div>';
+}
+function currentFilter(){
+  return filterState(state,$('f-q').value,$('f-month').value,$('f-status').value);
+}
+function refreshMonths(){
+  var sel=$('f-month'),cur=sel.value,months={};
+  ['sales','purchases','withholding'].forEach(function(k){
+    state[k].forEach(function(r){var m=String(r.date||'').slice(0,7);if(m)months[m]=1;});});
+  sel.innerHTML='<option value="">كل الشهور</option>'+Object.keys(months).sort().map(function(m){
+    return '<option value="'+esc(m)+'">'+esc(m)+'</option>';}).join('');
+  sel.value=months[cur]?cur:'';
+}
+function render(){
+  refreshMonths();
+  var f=currentFilter(),s=summarize(f);
+  var kpis=[
+    ['ضريبة المخرجات (مبيعات)',fmt(s.outputVat)+' ج','من '+s.salesCount+' فاتورة مبيعات'],
+    ['ضريبة مدخلات داخلة في التجهيز',fmt(s.inputVatDeductible)+' ج','من أصل '+fmt(s.inputVatAll)+' ج مدخلات'],
+    ['الرقم المجهز لمراجعة المكتب',fmt(Math.abs(s.netPosition))+' ج',s.positionLabel+' — ليس إقرارًا'],
+    ['فواتير مقبولة إلكترونيًا',s.statusCounts.accepted+' / '+s.salesCount,'نسبة القبول '+fmt(s.acceptanceRate)+'%'],
+    ['تحتاج متابعة قبل التسليم',String(s.needsAttention+s.missingDocs),
+      s.needsAttention+' فاتورة مرفوضة/إصلاح/مسودة + '+s.missingDocs+' مستند ناقص'],
+    ['إيصالات خصم غير مكتملة',s.whtPending+' / '+s.whtCount,'إجمالي الخصم '+fmt(s.whtTotal)+' ج (منفصل)']
+  ];
+  $('kpis').innerHTML=kpis.map(function(k){
+    return '<div class="kpi"><div class="lab">'+esc(k[0])+'</div><div class="val">'+esc(k[1])+
+      '</div><div class="sub">'+esc(k[2])+'</div></div>';}).join('');
+  var vmax=Math.max(s.outputVat,s.inputVatDeductible,Math.abs(s.netPosition),1);
+  $('chart-vat').innerHTML=
+    bar('ضريبة المخرجات',s.outputVat,vmax,'')+
+    bar('مدخلات داخلة في التجهيز',s.inputVatDeductible,vmax,'good')+
+    bar('مدخلات غير داخلة',s.inputVatNonDeductible,vmax,'warn')+
+    bar('الرقم المجهز للمكتب',s.netPosition,vmax,s.netPosition<0?'good':'');
+  var cmax=Math.max.apply(null,SALE_STATUSES.map(function(k){return s.statusCounts[k];}).concat([1]));
+  $('chart-status').innerHTML=SALE_STATUSES.map(function(k){
+    var cls=k==='accepted'?'good':(k==='rejected'?'bad':(k==='fix'||k==='uploaded'?'warn':''));
+    return bar(SALE_LABEL[k],s.statusCounts[k],cmax,cls,String(s.statusCounts[k])+' فاتورة');
+  }).join('');
+  var wmax=Math.max(s.whtByUs,s.whtFromUs,1);
+  $('chart-wht').innerHTML=
+    bar('خصمناه من موردين',s.whtByUs,wmax,'')+
+    bar('اتخصم منا لدى عملاء',s.whtFromUs,wmax,'good')+
+    bar('منها سلع',s.whtGoods,Math.max(s.whtTotal,1),'')+
+    bar('منها خدمات',s.whtServices,Math.max(s.whtTotal,1),'warn');
+  $('donut').style.background='conic-gradient(var(--brass) 0 '+s.readiness+'%, #eee4cb '+s.readiness+'% 100%)';
+  $('donut-val').textContent=fmt(s.readiness)+'%';
+  $('readiness-text').innerHTML='<p>تم <b>'+s.checkCounts.done+'</b> من <b>'+s.checksCount+'</b> بندًا، '+
+    'وقيد الانتظار <b>'+s.checkCounts.pending+'</b>، وناقص <b>'+s.checkCounts.missing+'</b>.</p>'+
+    '<p>لا تُسلّم الحزمة للمكتب قبل مراجعة البنود الناقصة والفحوصات الصفرية.</p>';
+  var attn=[];
+  f.sales.filter(function(r){return r.status==='rejected'||r.status==='fix';}).forEach(function(r){
+    attn.push({cls:r.status==='rejected'?'bad':'',text:'فاتورة '+r.ref+' ('+r.party+') '+SALE_LABEL[r.status]+
+      (r.notes?' — '+r.notes:'')});});
+  f.sales.filter(function(r){return r.status==='draft'||r.status==='ready';}).forEach(function(r){
+    attn.push({cls:'',text:'فاتورة '+r.ref+' ('+r.party+') '+SALE_LABEL[r.status]+' — أكملها وارفعها قبل التسليم.'});});
+  f.purchases.filter(function(r){return r.status!=='received';}).forEach(function(r){
+    attn.push({cls:r.status==='missing'?'bad':'',text:'مشتريات '+r.ref+' ('+r.party+') مستندها '+DOC_LABEL[r.status]+
+      ' وضريبتها '+fmt(vatOf(r))+' ج '+(r.extra==='yes'?'داخلة في التجهيز':'غير داخلة في التجهيز')+'.'});});
+  f.withholding.filter(function(r){return r.status!=='issued';}).forEach(function(r){
+    attn.push({cls:r.status==='missing'?'bad':'',text:'إيصال خصم '+r.ref+' ('+r.party+') '+WHT_LABEL[r.status]+
+      ' بمبلغ '+fmt(vatOf(r))+' ج.'});});
+  f.checks.filter(function(r){return r.status==='missing';}).forEach(function(r){
+    attn.push({cls:'bad',text:'بند ناقص: '+r.party+' — المسؤول: '+(r.extra||'—')+'، الموعد: '+(r.date||'—')});});
+  if(!attn.length)attn.push({cls:'good',text:'لا توجد بنود معلقة في العرض الحالي — راجع الفحوصات الصفرية ثم سلّم الحزمة للمكتب.'});
+  $('attention').innerHTML=attn.map(function(a){
+    return '<li class="'+a.cls+'">'+esc(a.text)+'</li>';}).join('');
+  renderSales(f,s);renderPurchases(f,s);renderWithholding(f,s);renderChecks(f);
+  renderHandoff(s);renderZero(f);
+}
+function tableHead(cols){
+  return '<thead><tr>'+cols.map(function(c){
+    return '<th'+(c[1]?' class="num"':'')+'>'+esc(c[0])+'</th>';}).join('')+'</tr></thead>';
+}
+function emptyRow(n){return '<tbody><tr><td colspan="'+n+'"><div class="empty">لا توجد بيانات مطابقة للفلاتر الحالية.</div></td></tr></tbody>';}
+function renderSales(f,s){
+  var cols=[['التاريخ'],['الفاتورة'],['العميل'],['الصافي',1],['النسبة %',1],['ضريبة المخرجات',1],
+    ['الإجمالي',1],['حالة الفوترة الإلكترونية'],['مرجع الرفع'],['ملاحظات'],['إجراءات']];
+  if(!f.sales.length){$('tbl-sales').innerHTML=tableHead(cols)+emptyRow(cols.length);return;}
+  $('tbl-sales').innerHTML=tableHead(cols)+'<tbody>'+f.sales.map(function(r){
+    return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.ref)+'</td><td>'+esc(r.party)+
+      (r.taxId?'<br><small>'+esc(r.taxId)+'</small>':'')+'</td><td class="num">'+fmt(r.net)+
+      '</td><td class="num">'+fmt(r.rate)+'%</td><td class="num">'+fmt(vatOf(r))+
+      '</td><td class="num">'+fmt(grossOf(r))+'</td><td>'+pill(SALE_LABEL[r.status]||r.status,SALE_CLASS[r.status])+
+      '</td><td>'+esc(r.extra||'—')+'</td><td>'+esc(r.notes||'')+'</td><td>'+actions('sale',r.id)+'</td></tr>';
+  }).join('')+'</tbody><tfoot><tr><td colspan="3">الإجمالي ('+s.salesCount+' فاتورة)</td><td class="num">'+
+    fmt(s.salesNet)+'</td><td></td><td class="num">'+fmt(s.outputVat)+'</td><td class="num">'+fmt(s.salesGross)+
+    '</td><td colspan="4">منها ضريبة فواتير مقبولة: '+fmt(s.acceptedVat)+' ج</td></tr></tfoot>';
+}
+function renderPurchases(f,s){
+  var cols=[['التاريخ'],['الفاتورة'],['المورد'],['الصافي',1],['النسبة %',1],['ضريبة المدخلات',1],
+    ['الإجمالي',1],['داخلة في التجهيز؟'],['حالة المستند'],['ملاحظات'],['إجراءات']];
+  if(!f.purchases.length){$('tbl-purchases').innerHTML=tableHead(cols)+emptyRow(cols.length);return;}
+  $('tbl-purchases').innerHTML=tableHead(cols)+'<tbody>'+f.purchases.map(function(r){
+    return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.ref)+'</td><td>'+esc(r.party)+
+      (r.taxId?'<br><small>'+esc(r.taxId)+'</small>':'')+'</td><td class="num">'+fmt(r.net)+
+      '</td><td class="num">'+fmt(r.rate)+'%</td><td class="num">'+fmt(vatOf(r))+
+      '</td><td class="num">'+fmt(grossOf(r))+'</td><td>'+pill(r.extra==='yes'?'نعم':'لا',r.extra==='yes'?'good':'muted')+
+      '</td><td>'+pill(DOC_LABEL[r.status]||r.status,DOC_CLASS[r.status])+'</td><td>'+esc(r.notes||'')+
+      '</td><td>'+actions('purchase',r.id)+'</td></tr>';
+  }).join('')+'</tbody><tfoot><tr><td colspan="3">الإجمالي ('+s.purchasesCount+' فاتورة)</td><td class="num">'+
+    fmt(s.purchasesNet)+'</td><td></td><td class="num">'+fmt(s.inputVatAll)+'</td><td class="num">'+
+    fmt(s.purchasesGross)+'</td><td colspan="4">داخلة في التجهيز: '+fmt(s.inputVatDeductible)+
+    ' ج · غير داخلة: '+fmt(s.inputVatNonDeductible)+' ج</td></tr></tfoot>';
+}
+function renderWithholding(f,s){
+  var cols=[['التاريخ'],['الإيصال'],['الطرف'],['النوع والاتجاه'],['الأساس',1],['النسبة %',1],
+    ['مبلغ الخصم',1],['حالة الإيصال'],['ملاحظات'],['إجراءات']];
+  if(!f.withholding.length){$('tbl-withholding').innerHTML=tableHead(cols)+emptyRow(cols.length);return;}
+  $('tbl-withholding').innerHTML=tableHead(cols)+'<tbody>'+f.withholding.map(function(r){
+    return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.ref)+'</td><td>'+esc(r.party)+
+      '</td><td>'+esc(WHT_EXTRA_LABEL[r.extra]||r.extra)+'</td><td class="num">'+fmt(r.net)+
+      '</td><td class="num">'+fmt(r.rate)+'%</td><td class="num">'+fmt(vatOf(r))+
+      '</td><td>'+pill(WHT_LABEL[r.status]||r.status,WHT_CLASS[r.status])+'</td><td>'+esc(r.notes||'')+
+      '</td><td>'+actions('withholding',r.id)+'</td></tr>';
+  }).join('')+'</tbody><tfoot><tr><td colspan="4">الإجمالي ('+s.whtCount+' إيصال)</td><td class="num"></td>'+
+    '<td></td><td class="num">'+fmt(s.whtTotal)+'</td><td colspan="3">خصمناه: '+fmt(s.whtByUs)+
+    ' ج · اتخصم منا: '+fmt(s.whtFromUs)+' ج</td></tr></tfoot>';
+}
+function renderChecks(f){
+  var cols=[['النوع'],['البند'],['المسؤول'],['الموعد'],['الحالة'],['ملاحظات'],['إجراءات']];
+  if(!f.checks.length){$('tbl-checks').innerHTML=tableHead(cols)+emptyRow(cols.length);return;}
+  $('tbl-checks').innerHTML=tableHead(cols)+'<tbody>'+f.checks.map(function(r){
+    return '<tr><td>'+pill(CAT_LABEL[r.ref]||r.ref,r.ref==='handoff'?'info':'warn')+'</td><td>'+esc(r.party)+
+      '</td><td>'+esc(r.extra||'—')+'</td><td>'+esc(r.date||'—')+'</td><td>'+
+      pill(CHECK_LABEL[r.status]||r.status,CHECK_CLASS[r.status])+'</td><td>'+esc(r.notes||'')+
+      '</td><td>'+actions('check',r.id)+'</td></tr>';
+  }).join('')+'</tbody>';
+}
+function handoffRows(s){
+  return [
+    ['فترة التجهيز (SAMPLE)','يناير 2026 — شركة المثال SAMPLE'],
+    ['مبيعات الفترة (صافي) — '+s.salesCount+' فاتورة',fmt(s.salesNet)+' ج'],
+    ['ضريبة المخرجات',fmt(s.outputVat)+' ج'],
+    ['منها ضريبة فواتير مقبولة إلكترونيًا ('+s.statusCounts.accepted+'/'+s.salesCount+')',fmt(s.acceptedVat)+' ج'],
+    ['مشتريات الفترة (صافي) — '+s.purchasesCount+' فاتورة',fmt(s.purchasesNet)+' ج'],
+    ['ضريبة مدخلات داخلة في التجهيز للخصم',fmt(s.inputVatDeductible)+' ج'],
+    ['ضريبة مدخلات غير داخلة في التجهيز',fmt(s.inputVatNonDeductible)+' ج'],
+    ['الرقم المجهز لمراجعة المكتب ('+s.positionLabel+')',fmt(Math.abs(s.netPosition))+' ج'],
+    ['إيصالات خصم: خصمناه من موردين (منفصلة)',fmt(s.whtByUs)+' ج'],
+    ['إيصالات خصم: اتخصم منا لدى عملاء (منفصلة)',fmt(s.whtFromUs)+' ج'],
+    ['جاهزية حزمة التسليم',fmt(s.readiness)+'% ('+s.checkCounts.done+'/'+s.checksCount+' بند تم)'],
+    ['مستندات ناقصة/معلقة',String(s.missingDocs)]
+  ];
+}
+function renderHandoff(s){
+  $('handoff-summary').innerHTML=handoffRows(s).map(function(r,i){
+    return '<div class="row'+(i===7?' total':'')+'"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';
+  }).join('')+'<p style="color:var(--muted)">تجهيز بيانات فقط SAMPLE — تقديم الإقرار مسؤولية المكتب الخارجي / المستشار الضريبي المؤهل، والنسب افتراضات قابلة للتعديل.</p>';
+}
+function renderZero(f){
+  var rows=zeroChecks(f);
+  $('tbl-zero').innerHTML=tableHead([['الفحص'],['الفرق',1],['الحالة']])+'<tbody>'+rows.map(function(r){
+    var ok=Math.abs(r.diff)<0.005;
+    return '<tr><td>'+esc(r.label)+'</td><td class="num">'+fmt(r.diff)+'</td><td class="'+
+      (ok?'check-ok':'check-bad')+'">'+(ok?'✓ صفر — سليم':'✗ راجع الإدخال')+'</td></tr>';
+  }).join('')+'</tbody>';
+}
+/* CRUD modal */
+var FIELDS={
+  sale:[
+    ['date','التاريخ','date'],['ref','رقم الفاتورة','text'],['party','العميل','text'],
+    ['taxId','الرقم الضريبي','text'],['net','الصافي قبل الضريبة (ج)','number'],
+    ['rate','نسبة الضريبة % (افتراض قابل للتعديل)','number'],
+    ['status','حالة الفاتورة الإلكترونية','select',SALE_LABEL],
+    ['extra','مرجع الرفع','text'],['notes','ملاحظات','text']],
+  purchase:[
+    ['date','التاريخ','date'],['ref','رقم الفاتورة','text'],['party','المورد','text'],
+    ['taxId','الرقم الضريبي','text'],['net','الصافي قبل الضريبة (ج)','number'],
+    ['rate','نسبة الضريبة % (افتراض قابل للتعديل)','number'],
+    ['extra','ضريبة المدخلات داخلة في التجهيز للخصم؟','select',{yes:'نعم',no:'لا'}],
+    ['status','حالة المستند','select',DOC_LABEL],['notes','ملاحظات','text']],
+  withholding:[
+    ['date','التاريخ','date'],['ref','رقم الإيصال','text'],['party','الطرف','text'],
+    ['taxId','الرقم الضريبي','text'],['net','أساس الخصم (ج)','number'],
+    ['rate','نسبة الخصم % (افتراض قابل للتعديل)','number'],
+    ['extra','النوع والاتجاه','select',WHT_EXTRA_LABEL],
+    ['status','حالة الإيصال','select',WHT_LABEL],['notes','ملاحظات','text']],
+  check:[
+    ['ref','النوع','select',CAT_LABEL],['party','البند','text'],['extra','المسؤول','text'],
+    ['date','الموعد','date'],['status','الحالة','select',CHECK_LABEL],['notes','ملاحظات','text']]
+};
+var modalCtx=null;
+function openModal(entity,row){
+  modalCtx={entity:entity,id:row?row.id:null};
+  $('modal-title').textContent=(row?'تعديل ':'إضافة ')+ENTITY_NAME[entity]+' — SAMPLE';
+  var defaults={date:'2026-01-31',net:0,rate:entity==='withholding'?1:14,
+    status:entity==='sale'?'draft':(entity==='purchase'?'received':(entity==='withholding'?'pending':'pending')),
+    extra:entity==='purchase'?'yes':(entity==='withholding'?'goods:by-us':(entity==='check'?'المحاسب':'')),
+    ref:entity==='check'?'missing':''};
+  $('modal-fields').innerHTML=FIELDS[entity].map(function(fd){
+    var key=fd[0],label=fd[1],type=fd[2],opts=fd[3];
+    var val=row?(row[key]!==undefined?row[key]:''):(defaults[key]!==undefined?defaults[key]:'');
+    var input;
+    if(type==='select'){
+      input='<select name="'+key+'" id="mf-'+key+'">'+Object.keys(opts).map(function(k){
+        return '<option value="'+esc(k)+'"'+(String(val)===k?' selected':'')+'>'+esc(opts[k])+'</option>';
+      }).join('')+'</select>';
+    }else{
+      input='<input name="'+key+'" id="mf-'+key+'" type="'+type+'" value="'+esc(val)+'"'+
+        (type==='number'?' step="0.01" min="0" inputmode="decimal"':'')+
+        (key==='party'||key==='ref'?' required':'')+'>';
+    }
+    return '<div class="field"><label for="mf-'+key+'">'+esc(label)+'</label>'+input+'</div>';
+  }).join('');
+  var dlg=$('modal');
+  if(typeof dlg.showModal==='function')dlg.showModal();else dlg.setAttribute('open','');
+}
+function closeModal(){var dlg=$('modal');if(dlg.open)dlg.close();modalCtx=null;}
+$('modal-cancel').addEventListener('click',closeModal);
+$('modal-form').addEventListener('submit',function(ev){
+  ev.preventDefault();
+  if(!modalCtx)return;
+  var entity=modalCtx.entity,key=ENTITY_KEY[entity];
+  var data={};
+  FIELDS[entity].forEach(function(fd){
+    var el=$('mf-'+fd[0]);var v=el?el.value:'';
+    data[fd[0]]=(fd[0]==='net'||fd[0]==='rate')?(Number(v)||0):v.trim();
+  });
+  if(entity==='check'){data.taxId='';data.net=0;data.rate=0;}
+  if(modalCtx.id){
+    var idx=state[key].findIndex(function(r){return r.id===modalCtx.id;});
+    if(idx>=0)state[key][idx]=Object.assign({},state[key][idx],data);
+    toast('تم حفظ التعديل.');
+  }else{
+    data.id=entity.slice(0,1).toUpperCase()+Date.now().toString(36).toUpperCase();
+    state[key].push(data);
+    toast('تمت إضافة '+ENTITY_NAME[entity]+'.');
+  }
+  saveState();closeModal();render();
+});
+document.addEventListener('click',function(ev){
+  var add=ev.target.closest('[data-add]');
+  if(add){openModal(add.getAttribute('data-add'),null);return;}
+  var ed=ev.target.closest('[data-edit]');
+  if(ed){
+    var parts=ed.getAttribute('data-edit').split(':');
+    var row=state[ENTITY_KEY[parts[0]]].find(function(r){return r.id===parts[1];});
+    if(row)openModal(parts[0],row);
+    return;
+  }
+  var del=ev.target.closest('[data-del]');
+  if(del){
+    var p=del.getAttribute('data-del').split(':');
+    if(confirm('حذف هذا السجل نهائيًا من العرض المحلي؟')){
+      state[ENTITY_KEY[p[0]]]=state[ENTITY_KEY[p[0]]].filter(function(r){return r.id!==p[1];});
+      saveState();render();toast('تم الحذف.');
+    }
+  }
+});
+['f-q','f-month','f-status'].forEach(function(id){
+  $(id).addEventListener('input',render);$(id).addEventListener('change',render);
+});
+$('btn-clear-filters').addEventListener('click',function(){
+  $('f-q').value='';$('f-month').value='';$('f-status').value='';render();
+});
+$('btn-export-data').addEventListener('click',function(){
+  var blob=new Blob(['\uFEFF'+stateToCSV(state)],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='vat-eta-preparation-tracker-sample.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},500);
+  toast('تم تصدير CSV.');
+});
+$('file-import').addEventListener('change',function(ev){
+  var file=ev.target.files[0];if(!file)return;
+  file.text().then(function(text){
+    try{
+      var st=parseCSV(text);
+      if(!st.sales.length&&!st.purchases.length&&!st.withholding.length&&!st.checks.length)
+        throw new Error('no rows');
+      state=st;saveState();render();toast('تم استيراد CSV بنجاح.');
+    }catch(e){toast('تعذر استيراد الملف — تأكد من أعمدة sample-data.csv.');}
+    ev.target.value='';
+  });
+});
+$('btn-print').addEventListener('click',function(){document.body.classList.remove('print-handoff');window.print();});
+$('btn-print-handoff').addEventListener('click',function(){
+  document.body.classList.add('print-handoff');window.print();
+  setTimeout(function(){document.body.classList.remove('print-handoff');},300);
+});
+$('btn-copy-handoff').addEventListener('click',function(){
+  var s=summarize(currentFilter());
+  var text='حزمة تسليم تجهيز القيمة المضافة والفوترة الإلكترونية — SAMPLE\n'+
+    handoffRows(s).map(function(r){return r[0]+': '+r[1];}).join('\n')+
+    '\nتجهيز بيانات فقط — تقديم الإقرار مسؤولية المكتب الخارجي / المستشار الضريبي المؤهل.';
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('تم نسخ ملخص التسليم.');},
+      function(){toast('تعذر النسخ التلقائي.');});
+  }else{toast('النسخ غير متاح في هذا المتصفح.');}
+});
+$('btn-restore').addEventListener('click',function(){
+  if(confirm('استعادة بيانات SAMPLE الأصلية؟ ستفقد تعديلاتك المحلية.')){
+    state=clone(SEED);saveState();render();toast('تمت استعادة SAMPLE.');
+  }
+});
+$('btn-clear').addEventListener('click',function(){
+  if(confirm('مسح كل البيانات المحلية؟ يمكنك استعادة SAMPLE بعدها.')){
+    state={sales:[],purchases:[],withholding:[],checks:[]};saveState();render();toast('تم مسح البيانات.');
+  }
+});
+render();
+</script>
+</body>
+</html>

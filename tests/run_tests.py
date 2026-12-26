@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+Tests for VAT/ETA Preparation Tracker (SAMPLE): JS pure logic via node
+extraction, CSV consistency, workbook structure/formulas via openpyxl, and
+LibreOffice headless recalc (zero checks, no formula errors) when available.
+Prints PASS/FAIL counts; exits non-zero on any failure.
+"""
+import csv
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PASS = 0
+FAIL = 0
+FAILURES = []
+
+
+def check(name, cond, detail=""):
+    global PASS, FAIL
+    if cond:
+        PASS += 1
+        print(f"PASS  {name}")
+    else:
+        FAIL += 1
+        FAILURES.append(name)
+        print(f"FAIL  {name}  {detail}")
+
+
+def approx(a, b, tol=0.005):
+    return a is not None and abs(float(a) - float(b)) <= tol
+
+
+EXPECTED = {
+    "salesNet": 1012600.50, "outputVat": 140789.07, "salesGross": 1153389.57,
+    "purchasesNet": 318650.75, "inputVatAll": 40411.11,
+    "inputVatDeductible": 38423.11, "inputVatNonDeductible": 1988.00,
+    "netPosition": 102365.96, "acceptedVat": 116471.00,
+    "whtTotal": 9350.00, "whtByUs": 4050.00, "whtFromUs": 5300.00,
+    "whtGoods": 6215.00, "whtServices": 3135.00,
+    "readiness": 33.33, "acceptanceRate": 50.0,
+}
+
+# --------------------------------------------------------------- files exist
+for rel in ["index.html", "README.md", "preview.svg", "sample-data.csv",
+            "build_workbook.py", "vat-eta-preparation-tracker.xlsx"]:
+    check(f"exists {rel}", os.path.isfile(os.path.join(ROOT, rel)))
+
+html = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+readme = open(os.path.join(ROOT, "README.md"), encoding="utf-8").read()
+svg = open(os.path.join(ROOT, "preview.svg"), encoding="utf-8").read()
+
+check("html: Arabic RTL", 'lang="ar" dir="rtl"' in html)
+check("html: zero external deps (no http src/href, no CDN)",
+      not re.search(r'(src|href)\s*=\s*"https?://', html))
+check("html: SAMPLE marked", html.count("SAMPLE") >= 15)
+check("html: preparation-only disclaimer",
+      "تجهيز بيانات فقط" in html and "لا تُقدّم إقرارات ضريبية" in html
+      and "المكتب الخارجي" in html and "افتراضات قابلة للتعديل" in html)
+check("html: no forbidden claims",
+      not re.search(r"Odoo|SAP|QuickBooks|Xero|Power BI|IFRS|\bPOS\b", html))
+check("html: no tax-filing/advice claim",
+      "نقدّم الإقرار" not in html and "استشارة ضريبية متخصصة" not in html)
+check("html: localStorage + CSV + print + handoff hooks",
+      all(k in html for k in ["localStorage", "btn-export-data", "file-import",
+                              "btn-print-handoff", "@media print", "btn-copy-handoff",
+                              "btn-restore", "btn-clear"]))
+check("html: responsive standard",
+      all(k in html for k in ["viewport-fit=cover", "safe-area-inset", "overflow-x:hidden",
+                              "min-height:44px", "font-size:16px", ".table-scroll"]))
+check("readme: placeholder demo marked unpublished",
+      "https://ahmedezzat72.github.io/vat-eta-preparation-tracker/" in readme
+      and "PLACEHOLDER" in readme)
+check("readme: portfolio + github links",
+      "https://ahmedezzat72.github.io/" in readme
+      and "https://github.com/ahmedezzat72" in readme)
+check("readme: illustration-not-screenshot note",
+      "رسم توضيحي" in readme and "مش لقطة شاشة" in readme)
+check("readme: disclaimer Arabic + English",
+      "تجهيز بيانات فقط" in readme and "does not file tax returns" in readme)
+check("readme: no forbidden claims",
+      not re.search(r"Odoo|SAP|QuickBooks|Xero|Power BI|IFRS|\bPOS\b", readme))
+check("preview.svg: SAMPLE watermark + illustration label",
+      "SAMPLE" in svg and "رسم توضيحي" in svg)
+
+# ------------------------------------------------------------- CSV consistency
+with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8") as fh:
+    rows = list(csv.DictReader(fh))
+check("csv: 36 SAMPLE rows", len(rows) == 36, f"got {len(rows)}")
+check("csv: all parties/items marked SAMPLE or internal owner",
+      all("SAMPLE" in r["party"] or r["entity"] == "check" for r in rows))
+
+
+def vat(r):
+    return round(float(r["net_or_base"]) * float(r["rate"]) / 100, 2)
+
+
+sales = [r for r in rows if r["entity"] == "sale"]
+purs = [r for r in rows if r["entity"] == "purchase"]
+whts = [r for r in rows if r["entity"] == "withholding"]
+check("csv: output VAT matches expected",
+      approx(sum(vat(r) for r in sales), EXPECTED["outputVat"]))
+check("csv: deductible input VAT matches expected",
+      approx(sum(vat(r) for r in purs if r["extra"] == "yes"),
+             EXPECTED["inputVatDeductible"]))
+check("csv: withholding total matches expected",
+      approx(sum(vat(r) for r in whts), EXPECTED["whtTotal"]))
+check("csv: all six e-invoice statuses present",
+      {r["status"] for r in sales} ==
+      {"draft", "ready", "uploaded", "accepted", "rejected", "fix"})
+
+# ------------------------------------------------------------- JS pure logic
+node = shutil.which("node")
+check("node available", node is not None)
+if node:
+    script = r"""
+const fs = require('fs');
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+new Function(js); // syntax check of the whole inline script
+const pure = js.slice(js.indexOf('/*PURE-BEGIN*/'), js.indexOf('/*PURE-END*/'));
+const seedJs = js.slice(js.indexOf('var SEED'), js.indexOf('/* ===== App state'));
+const csvText = fs.readFileSync(process.argv[2], 'utf8');
+eval(pure + '\n' + seedJs + `
+const s = summarize(SEED);
+const z = zeroChecks(SEED);
+const rt = summarize(parseCSV(stateToCSV(SEED)));
+const fromCsv = summarize(parseCSV(csvText));
+const fAcc = summarize(filterState(SEED, '', '', 'accepted'));
+const fSearch = summarize(filterState(SEED, 'النور', '', ''));
+const empty = summarize({sales:[],purchases:[],withholding:[],checks:[]});
+const refund = summarize({sales:[{net:1000,rate:14,status:'accepted'}],
+  purchases:[{net:5000,rate:14,extra:'yes'}],withholding:[],checks:[]});
+console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund}));
+`);
+"""
+    out = subprocess.run([node, "-e", script,
+                          os.path.join(ROOT, "index.html"),
+                          os.path.join(ROOT, "sample-data.csv")],
+                         capture_output=True, text=True, timeout=60)
+    check("js: runs without error", out.returncode == 0, out.stderr[:400])
+    if out.returncode == 0:
+        res = json.loads(out.stdout.strip().splitlines()[-1])
+        s = res["s"]
+        for key, val in EXPECTED.items():
+            check(f"js seed KPI {key}={val}", approx(s[key], val, 0.01),
+                  f"got {s[key]}")
+        check("js seed counts 10/8/6/12",
+              (s["salesCount"], s["purchasesCount"], s["whtCount"], s["checksCount"])
+              == (10, 8, 6, 12))
+        check("js seed status counts",
+              s["statusCounts"] == {"draft": 1, "ready": 1, "uploaded": 1,
+                                    "accepted": 5, "rejected": 1, "fix": 1})
+        check("js seed needsAttention=3, missingDocs=6, whtPending=3",
+              s["needsAttention"] == 3 and s["missingDocs"] == 6
+              and s["whtPending"] == 3)
+        check("js: 8 zero checks all zero",
+              len(res["z"]) == 8 and all(abs(c["diff"]) < 0.005 for c in res["z"]),
+              json.dumps(res["z"], ensure_ascii=False))
+        check("js: CSV round-trip preserves KPIs",
+              approx(res["rt"]["netPosition"], EXPECTED["netPosition"])
+              and res["rt"]["salesCount"] == 10 and res["rt"]["checksCount"] == 12)
+        check("js: sample-data.csv parses to same KPIs",
+              approx(res["fromCsv"]["outputVat"], EXPECTED["outputVat"])
+              and approx(res["fromCsv"]["whtTotal"], EXPECTED["whtTotal"]))
+        check("js: status filter accepted -> 5 sales, VAT=acceptedVat",
+              res["fAcc"]["salesCount"] == 5
+              and approx(res["fAcc"]["outputVat"], EXPECTED["acceptedVat"]))
+        check("js: search filter narrows sales",
+              0 < res["fSearch"]["salesCount"] < 10)
+        check("js: empty state safe (zeros, no NaN)",
+              res["empty"]["netPosition"] == 0 and res["empty"]["readiness"] == 0)
+        check("js: refundable/carried position labelled, negative",
+              res["refund"]["netPosition"] < 0
+              and "فائض" in res["refund"]["positionLabel"])
+
+# ------------------------------------------------------------- workbook
+from openpyxl import load_workbook
+
+xlsx = os.path.join(ROOT, "vat-eta-preparation-tracker.xlsx")
+wb = load_workbook(xlsx)
+check("xlsx: 7 sheets", len(wb.sheetnames) == 7, str(wb.sheetnames))
+check("xlsx: all sheets RTL",
+      all(wb[n].sheet_view.rightToLeft for n in wb.sheetnames))
+check("xlsx: print A4 fit-to-width on all sheets",
+      all(str(wb[n].page_setup.paperSize) == str(wb[n].PAPERSIZE_A4)
+          and wb[n].page_setup.fitToWidth == 1 for n in wb.sheetnames))
+formulas = []
+for n in wb.sheetnames:
+    for row in wb[n].iter_rows():
+        for c in row:
+            if isinstance(c.value, str) and c.value.startswith("="):
+                formulas.append(c.value)
+check("xlsx: live formulas present (>200)", len(formulas) > 200,
+      f"got {len(formulas)}")
+check("xlsx: no external links",
+      not any("[" in f or "http" in f for f in formulas))
+check("xlsx: SUMIFS used for deductible/status/direction",
+      sum(1 for f in formulas if "SUMIFS" in f) >= 6)
+ws = wb["فواتير المبيعات"]
+check("xlsx: sales VAT formula live", str(ws["G5"].value).startswith("=IF"))
+check("xlsx: sales spare rows have formulas (row 44)",
+      str(ws["G44"].value).startswith("=IF"))
+check("xlsx: yellow input / blue formula fills",
+      ws["E5"].fill.fgColor.rgb.endswith("FFF3B0")
+      and ws["G5"].fill.fgColor.rgb.endswith("D6EAF8"))
+check("xlsx: data validations present",
+      sum(len(wb[n].data_validations.dataValidation) for n in wb.sheetnames) >= 8)
+settings_text = " ".join(str(c.value) for row in wb["شرح وإعدادات"].iter_rows()
+                         for c in row if c.value)
+check("xlsx: disclaimer + editable-assumption note in settings",
+      "تجهيز بيانات فقط" in settings_text and "افتراضات قابلة للتعديل" in settings_text)
+
+# ------------------------------------------------- LibreOffice recalculation
+soffice = shutil.which("soffice") or shutil.which("libreoffice")
+check("libreoffice available", soffice is not None)
+if soffice:
+    with tempfile.TemporaryDirectory() as tmp:
+        out = subprocess.run(
+            [soffice, "--headless", "--calc", "--convert-to", "xlsx",
+             "--outdir", tmp, xlsx],
+            capture_output=True, text=True, timeout=180)
+        converted = os.path.join(tmp, os.path.basename(xlsx))
+        check("libreoffice: recalc conversion ok",
+              out.returncode == 0 and os.path.isfile(converted),
+              (out.stdout + out.stderr)[:300])
+        if os.path.isfile(converted):
+            wb2 = load_workbook(converted, data_only=True)
+            errors = []
+            for n in wb2.sheetnames:
+                for row in wb2[n].iter_rows():
+                    for c in row:
+                        if isinstance(c.value, str) and c.value.startswith("#"):
+                            errors.append(f"{n}!{c.coordinate}={c.value}")
+            check("libreoffice: zero formula errors", not errors, "; ".join(errors[:5]))
+            summ = wb2["ملخص الفترة والتسليم"]
+            check("libreoffice: output VAT KPI",
+                  approx(summ["B5"].value, EXPECTED["outputVat"]),
+                  f"got {summ['B5'].value}")
+            check("libreoffice: deductible input VAT KPI",
+                  approx(summ["B9"].value, EXPECTED["inputVatDeductible"]),
+                  f"got {summ['B9'].value}")
+            check("libreoffice: prepared net position KPI",
+                  approx(summ["B11"].value, EXPECTED["netPosition"]),
+                  f"got {summ['B11'].value}")
+            check("libreoffice: position label prepared-for-review",
+                  "مجهز للمراجعة" in str(summ["B12"].value))
+            dash = wb2["لوحة وفحوصات"]
+            diffs = []
+            for row in dash.iter_rows(min_col=1, max_col=3):
+                label = str(row[0].value or "")
+                if "−" in label and isinstance(row[1].value, (int, float)):
+                    diffs.append(row[1].value)
+            check("libreoffice: 7 workbook zero checks all zero",
+                  len(diffs) == 7 and all(abs(d) < 0.005 for d in diffs),
+                  f"got {diffs}")
+
+print(f"\n{PASS} passed, {FAIL} failed")
+if FAILURES:
+    print("Failures:", "; ".join(FAILURES))
+sys.exit(1 if FAIL else 0)

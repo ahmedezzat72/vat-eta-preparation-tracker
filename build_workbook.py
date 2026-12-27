@@ -132,6 +132,9 @@ rows = [
     ("نسبة خصم السلع الافتراضية %", 1, "افتراض قابل للتعديل في كل إيصال."),
     ("نسبة خصم الخدمات الافتراضية %", 5, "افتراض قابل للتعديل في كل إيصال."),
     ("العملة", "جنيه مصري (EGP)", "كل المبالغ بالجنيه، والتقريب لأقرب قرش."),
+    ("موعد التسليم الداخلي للمكتب (SAMPLE)", "2026-02-06", "موعد داخلي فقط وليس موعدا ضريبيا رسميا ولا ارشادا ضريبيا، اكد المواعيد الرسمية مع المكتب."),
+    ("تنبيه قبل الموعد الداخلي بايام", 5, "تنبيه تنظيمي داخلي لتجهيز الحزمة."),
+    ("الاصدار", "v2 للاستخدام الحقيقي — 2026-12-27", "بداية فارغة في الويب وSAMPLE اختيارية، قفل شهر ونسخة JSON واستيراد بمعاينة."),
 ]
 r = 4
 for label, val, note in rows:
@@ -141,7 +144,7 @@ for label, val, note in rows:
     ws.row_dimensions[r].height = 26; r += 1
 guide = [
     "الأصفر = إدخال يدوي، الأزرق = معادلة حية لا تُكتب فوقها.",
-    "حالة الفاتورة الإلكترونية: مسودة ← جاهزة للرفع ← مرفوعة ← مقبولة / مرفوضة / تحتاج إصلاح.",
+    "حالة الفاتورة الالكترونية: مسودة ثم جاهزة للرفع ثم مرفوعة ثم مقبولة او مرفوضة او تحتاج اصلاح او اشعار دائن يخفض المخرجات او ملغاة لا تدخل الرقم المجهز.",
     "«قابلة للخصم في التجهيز» تعني أن ضريبة مدخلات المشتريات دخلت الرقم المجهز لمراجعة المكتب — القرار النهائي للمكتب الخارجي.",
     "إيصالات الخصم والتحصيل تُتابع لوحدها ولا تُخصم من رقم ضريبة القيمة المضافة المجهز في هذا الملف.",
     "الرقم النهائي في ملخص الفترة «مجهز لمراجعة المكتب» وليس إقرارا ولا مبلغا واجب السداد بذاته.",
@@ -169,12 +172,12 @@ for i in range(40):
     put(ws, r, 4, row[3] if row else None, YELLOW, align="center")
     put(ws, r, 5, row[4] if row else None, YELLOW, MONEY)
     put(ws, r, 6, row[5] if row else None, YELLOW, PCT, align="center")
-    put(ws, r, 7, f'=IF(E{r}="","",ROUND(E{r}*F{r}/100,2))', BLUE, MONEY)
-    put(ws, r, 8, f'=IF(E{r}="","",ROUND(E{r}+G{r},2))', BLUE, MONEY)
+    put(ws, r, 7, f'=IF(E{r}="","",IF(I{r}="ملغاة",0,ROUND(E{r}*F{r}/100,2)*IF(I{r}="اشعار دائن",-1,1)))', BLUE, MONEY)
+    put(ws, r, 8, f'=IF(E{r}="","",IF(I{r}="ملغاة",0,ROUND(IF(I{r}="اشعار دائن",-E{r},E{r})+G{r},2)))', BLUE, MONEY)
     put(ws, r, 9, row[6] if row else None, YELLOW, align="center")
     put(ws, r, 10, row[7] if row else None, YELLOW, align="center")
     put(ws, r, 11, row[8] if row else None, YELLOW)
-dv = DataValidation(type="list", formula1='"مسودة,جاهزة للرفع,مرفوعة,مقبولة,مرفوضة,تحتاج إصلاح"', allow_blank=True)
+dv = DataValidation(type="list", formula1='"مسودة,جاهزة للرفع,مرفوعة,مقبولة,مرفوضة,تحتاج إصلاح,اشعار دائن,ملغاة"', allow_blank=True)
 ws.add_data_validation(dv); dv.add(f"I5:I{LAST_S}")
 tr = LAST_S + 1
 put(ws, tr, 3, "الإجمالي", SUB, font=BOLD)
@@ -269,7 +272,7 @@ IN_NON = f'SUMIFS({P}!G5:G{LAST_P},{P}!I5:I{LAST_P},"لا")'
 ws = sheet("ملخص الفترة والتسليم", [52, 22, 52], "ملخص الفترة المجهز وحزمة التسليم — SAMPLE",
            "رقم مجهز لمراجعة المكتب الخارجي فقط — ليس إقرارا ولا استشارة ضريبية. النسب افتراضات قابلة للتعديل.")
 summary = [
-    ("إجمالي مبيعات الفترة (صافي)", f"=SUM({S}!E5:E{LAST_S})", MONEY),
+    ("إجمالي مبيعات الفترة (صافي موقع)", f"=SUM({S}!E5:E{LAST_S})-2*SUMIFS({S}!E5:E{LAST_S},{S}!I5:I{LAST_S},\"اشعار دائن\")-SUMIFS({S}!E5:E{LAST_S},{S}!I5:I{LAST_S},\"ملغاة\")", MONEY),
     ("ضريبة المخرجات على فواتير المبيعات", f"={OUT_VAT}", MONEY),
     ("منها: ضريبة فواتير مقبولة إلكترونيا", f'=SUMIFS({S}!G5:G{LAST_S},{S}!I5:I{LAST_S},"مقبولة")', MONEY),
     ("إجمالي مشتريات الفترة (صافي)", f"=SUM({P}!E5:E{LAST_P})", MONEY),
@@ -328,7 +331,7 @@ put(ws, r, 2, "الفرق", HEAD, font=HEAD_F, align="center"); put(ws, r, 3, "�
 first_check = r + 1; r = first_check
 checks = [
     ("مبيعات: الإجمالي − (الصافي + الضريبة)",
-     f"=ROUND(SUM({S}!H5:H{LAST_S})-SUM({S}!E5:E{LAST_S})-SUM({S}!G5:G{LAST_S}),2)"),
+     f"=ROUND(SUM({S}!H5:H{LAST_S})-(SUM({S}!E5:E{LAST_S})-2*SUMIFS({S}!E5:E{LAST_S},{S}!I5:I{LAST_S},\"اشعار دائن\")-SUMIFS({S}!E5:E{LAST_S},{S}!I5:I{LAST_S},\"ملغاة\"))-SUM({S}!G5:G{LAST_S}),2)"),
     ("مشتريات: الإجمالي − (الصافي + الضريبة)",
      f"=ROUND(SUM({P}!H5:H{LAST_P})-SUM({P}!E5:E{LAST_P})-SUM({P}!G5:G{LAST_P}),2)"),
     ("مدخلات: الكل − (قابلة للخصم + غير قابلة)",
@@ -338,7 +341,8 @@ checks = [
     ("حالات الفواتير: مجموع الحالات − عدد الفواتير",
      f'=SUM(COUNTIF({S}!I5:I{LAST_S},"مسودة"),COUNTIF({S}!I5:I{LAST_S},"جاهزة للرفع"),'
      f'COUNTIF({S}!I5:I{LAST_S},"مرفوعة"),COUNTIF({S}!I5:I{LAST_S},"مقبولة"),'
-     f'COUNTIF({S}!I5:I{LAST_S},"مرفوضة"),COUNTIF({S}!I5:I{LAST_S},"تحتاج إصلاح"))-COUNTA({S}!B5:B{LAST_S})'),
+     f'COUNTIF({S}!I5:I{LAST_S},"مرفوضة"),COUNTIF({S}!I5:I{LAST_S},"تحتاج إصلاح"),'
+     f'COUNTIF({S}!I5:I{LAST_S},"اشعار دائن"),COUNTIF({S}!I5:I{LAST_S},"ملغاة"))-COUNTA({S}!B5:B{LAST_S})'),
     ("خصم: الكل − (خصمناه + اتخصم منا)",
      f'=ROUND(SUM({W}!H5:H{LAST_W})-SUMIFS({W}!H5:H{LAST_W},{W}!E5:E{LAST_W},"خصمناه من مورد")'
      f'-SUMIFS({W}!H5:H{LAST_W},{W}!E5:E{LAST_W},"اتخصم منا"),2)'),
@@ -354,8 +358,46 @@ for label, formula in checks:
 ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=3)
 put(ws, r + 1, 1, DISCLAIMER, font=BOLD); ws.row_dimensions[r + 1].height = 40
 
+# 8 follow-up, internal deadline and handoff --------------------------------
+ws = sheet("متابعة ومواعيد وتسليم", [52, 22, 52], "متابعة دورة الفاتورة والموعد الداخلي وحزمة التسليم — SAMPLE v2",
+           "موعد داخلي لتسليم الحزمة للمكتب فقط، ليس موعدا ضريبيا رسميا ولا ارشادا ضريبيا. تجهيز بيانات فقط.")
+follow = [
+    ("فواتير مسودة", f'=COUNTIF({S}!I5:I{LAST_S},"مسودة")'),
+    ("فواتير جاهزة للرفع", f'=COUNTIF({S}!I5:I{LAST_S},"جاهزة للرفع")'),
+    ("فواتير مرفوعة بانتظار القرار", f'=COUNTIF({S}!I5:I{LAST_S},"مرفوعة")'),
+    ("فواتير مقبولة", f'=COUNTIF({S}!I5:I{LAST_S},"مقبولة")'),
+    ("فواتير مرفوضة", f'=COUNTIF({S}!I5:I{LAST_S},"مرفوضة")'),
+    ("فواتير تحتاج اصلاح", f'=COUNTIF({S}!I5:I{LAST_S},"تحتاج إصلاح")'),
+    ("اشعارات دائنة تخفض المخرجات", f'=COUNTIF({S}!I5:I{LAST_S},"اشعار دائن")'),
+    ("فواتير ملغاة لا تدخل الرقم المجهز", f'=COUNTIF({S}!I5:I{LAST_S},"ملغاة")'),
+    ("مستندات ناقصة", f'=COUNTIFS({C}!A5:A{LAST_C},"مستند ناقص",{C}!E5:E{LAST_C},"ناقص")'),
+    ("بنود غير مكتملة", f'=COUNTIF({C}!E5:E{LAST_C},"ناقص")+COUNTIF({C}!E5:E{LAST_C},"قيد الانتظار")'),
+    ("بنود متاخرة عن موعدها", f'=SUMPRODUCT(({C}!D5:D{LAST_C}<>"")*({C}!D5:D{LAST_C}<TODAY())*({C}!E5:E{LAST_C}<>"تم")*({C}!E5:E{LAST_C}<>"لا ينطبق"))'),
+    ("ايصالات خصم غير مكتملة منفصلة", f'=COUNTIF({W}!I5:I{LAST_W},"قيد الانتظار")+COUNTIF({W}!I5:I{LAST_W},"ناقص")'),
+]
+r = 4
+put(ws, r, 1, "متابعة دورة الفاتورة والمستندات", HEAD, font=HEAD_F)
+put(ws, r, 2, "العدد", HEAD, font=HEAD_F, align="center"); put(ws, r, 3, "ملاحظة", HEAD, font=HEAD_F, align="center"); r += 1
+for label, formula in follow:
+    put(ws, r, 1, label, SUB, font=BOLD)
+    put(ws, r, 2, formula, BLUE, '0', font=BOLD, align="center")
+    put(ws, r, 3, "تجهيز ومتابعة فقط، القرار للمكتب الخارجي")
+    r += 1
+r += 1
+handoff = [
+    "حزمة التسليم: ملخص الفترة + كشف المبيعات وحالاتها + كشف المشتريات + صور ايصالات الخصم منفصلة + قائمة المستندات الناقصة بمسؤول وموعد.",
+    "راجع الفحوصات الصفرية والبنود المتاخرة قبل التسليم، وسجل من جهز ومن استلم في المكتب.",
+    "الموعد الداخلي في شيت شرح واعدادات تنظيمي فقط، واكد اي موعد رسمي مع المكتب الخارجي.",
+    "اقفل الشهر في تطبيق الويب بعد اعتماد الحزمة، وخذ نسخة JSON قبل اي مسح.",
+    DISCLAIMER,
+]
+for n in handoff:
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
+    put(ws, r, 1, "• " + n, font=BOLD); ws.row_dimensions[r].height = 36; r += 1
+
+
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "VAT/ETA Preparation Tracker — SAMPLE"
+wb.properties.title = "VAT/ETA Preparation Tracker v2 — SAMPLE"
 wb.properties.description = "SAMPLE VAT/ETA data preparation tracker. Not tax filing or tax advice."
 wb.save(OUT)
 print("saved", OUT)

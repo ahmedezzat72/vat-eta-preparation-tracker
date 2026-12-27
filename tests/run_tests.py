@@ -57,7 +57,8 @@ svg = open(os.path.join(ROOT, "preview.svg"), encoding="utf-8").read()
 
 check("html: Arabic RTL", 'lang="ar" dir="rtl"' in html)
 check("html: zero external deps (no http src/href, no CDN)",
-      not re.search(r'(src|href)\s*=\s*"https?://', html))
+      len(re.findall(r'(src|href)\s*=\s*"https?://', html)) == 0
+      and "cdn" not in html.lower() and "exceljs" not in html.lower())
 check("html: SAMPLE marked", html.count("SAMPLE") >= 15)
 check("html: preparation-only disclaimer",
       "تجهيز بيانات فقط" in html and "لا تُقدّم إقرارات ضريبية" in html
@@ -70,12 +71,24 @@ check("html: localStorage + CSV + print + handoff hooks",
       all(k in html for k in ["localStorage", "btn-export-data", "file-import",
                               "btn-print-handoff", "@media print", "btn-copy-handoff",
                               "btn-restore", "btn-clear"]))
+check("html v2: empty start, SAMPLE opt-in, wipe type مسح, guide",
+      all(k in html for k in ["v2 للاستخدام الحقيقي", "emptyState", "sampleState",
+                              "اعادة تهيئة / مسح كل البيانات", "اكتب كلمة مسح بالضبط",
+                              "دليل الاستخدام", "تحميل SAMPLE الاختيارية"]))
+check("html v2: import preview/errors, Excel local, JSON, month lock",
+      all(k in html for k in ["importPreview", "اخطاء مرقمة بالصف", "buildSpreadsheetML",
+                              "btn-export-excel", "makeBackup", "restoreBackup",
+                              "lockedMonths", "قفل شهر الفترة", "فك القفل الموثق"]))
+check("html v2: lifecycle, missing docs, withholding separate, deadline guidance",
+      all(k in html for k in ["اشعار دائن", "ملغاة", "سبب الرفض", "الخطوة التالية",
+                              "موعد داخلي", "ليس موعدا ضريبيا رسميا",
+                              "منفصلة تماما عن رقم القيمة المضافة"]))
 check("html: responsive standard",
       all(k in html for k in ["viewport-fit=cover", "safe-area-inset", "overflow-x:hidden",
                               "min-height:44px", "font-size:16px", ".table-scroll"]))
-check("readme: placeholder demo marked unpublished",
+check("readme: live demo + v2 real-use note",
       "https://ahmedezzat72.github.io/vat-eta-preparation-tracker/" in readme
-      and "PLACEHOLDER" in readme)
+      and "الاصدار v2 للاستخدام الحقيقي" in readme and "مسح" in readme)
 check("readme: portfolio + github links",
       "https://ahmedezzat72.github.io/" in readme
       and "https://github.com/ahmedezzat72" in readme)
@@ -121,7 +134,7 @@ if node:
     script = r"""
 const fs = require('fs');
 const html = fs.readFileSync(process.argv[1], 'utf8');
-const js = html.match(/<script>([\s\S]*)<\/script>/)[1];
+const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new Function(js); // syntax check of the whole inline script
 const pure = js.slice(js.indexOf('/*PURE-BEGIN*/'), js.indexOf('/*PURE-END*/'));
 const seedJs = js.slice(js.indexOf('var SEED'), js.indexOf('/* ===== App state'));
@@ -136,7 +149,31 @@ const fSearch = summarize(filterState(SEED, 'النور', '', ''));
 const empty = summarize({sales:[],purchases:[],withholding:[],checks:[]});
 const refund = summarize({sales:[{net:1000,rate:14,status:'accepted'}],
   purchases:[{net:5000,rate:14,extra:'yes'}],withholding:[],checks:[]});
-console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund}));
+const emptySt = emptyState('2026-03-15');
+const sampleSt = sampleState(SEED);
+const migrated = migrateState(JSON.parse(JSON.stringify(SEED)), SEED);
+const credit = summarize({sales:[{net:1000,rate:14,status:'accepted'},{net:200,rate:14,status:'credit'},{net:500,rate:14,status:'cancelled'}],purchases:[],withholding:[],checks:[]});
+const impRows=[['entity','date','ref','party','tax_id','net_or_base','rate','status','extra','notes'],
+ ['sale','2026-02-01','INV-2001','عميل اختبار','111',10000,14,'accepted','ETA-1',''],
+ ['sale','2026-02-01','INV-2001','عميل اختبار','111',10000,14,'accepted','ETA-1','dup'],
+ ['purchase','bad','PUR-9','مورد','222','x',14,'received','yes',''],
+ ['withholding','2026-02-03','WHT-9','مورد','222',20000,1,'pending','goods:by-us','']];
+const imp = importPreview(sampleSt, impRows, 'auto');
+const impAr = importPreview(emptySt, [['النوع','التاريخ','رقم الفاتورة','العميل','الصافي','النسبة','الحالة','مرجع الرفع'],
+ ['مبيعات','01/02/2026','INV-AR','عميل عربي','١٠٠٠٠','١٤','مقبولة','ETA-AR']], 'auto');
+const lockedImp = importPreview(Object.assign({}, sampleSt, {lockedMonths:['2026-02']}), impRows, 'auto');
+const backupRt = restoreBackup(makeBackup(sampleSt), SEED);
+let backupBad=''; try{ restoreBackup({app:'other',state:sampleSt}, SEED); }catch(e){ backupBad=e.message; }
+const dl = deadlineInfo({deadline:'2026-02-06',reminderDays:5}, '2026-02-04');
+const dlLate = deadlineInfo({deadline:'2026-02-06',reminderDays:5}, '2026-02-09');
+const sheets = exportSheets(sampleSt);
+const xml = buildSpreadsheetML(sampleSt);
+const valErr = validateRow('sale',{date:'2026-02-01',ref:'X',party:'Y',net:-5,rate:140,status:'rejected'},sampleSt,null);
+console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emptySt, sampleMode:sampleSt.mode,
+ migratedMode:migrated.mode, credit, impAccepted:imp.accepted.length, impRejected:imp.rejected,
+ impArAccepted:impAr.accepted.length, lockedRejected:lockedImp.rejected.length,
+ backupMode:backupRt.mode, backupBad, dl, dlLate, sheetNames:sheets.map(x=>x.name),
+ xmlHasSheets:xml.includes('مبيعات ودورة الفاتورة')&&xml.includes('خصم وتحصيل منفصل'), valErr}));
 `);
 """
     out = subprocess.run([node, "-e", script,
@@ -155,7 +192,8 @@ console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund}));
               == (10, 8, 6, 12))
         check("js seed status counts",
               s["statusCounts"] == {"draft": 1, "ready": 1, "uploaded": 1,
-                                    "accepted": 5, "rejected": 1, "fix": 1})
+                                    "accepted": 5, "rejected": 1, "fix": 1,
+                                    "credit": 0, "cancelled": 0})
         check("js seed needsAttention=3, missingDocs=6, whtPending=3",
               s["needsAttention"] == 3 and s["missingDocs"] == 6
               and s["whtPending"] == 3)
@@ -175,6 +213,29 @@ console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund}));
               0 < res["fSearch"]["salesCount"] < 10)
         check("js: empty state safe (zeros, no NaN)",
               res["empty"]["netPosition"] == 0 and res["empty"]["readiness"] == 0)
+        check("js v2: empty start + sample opt-in + migration preserves sample",
+              res["emptySt"]["mode"] == "empty" and res["emptySt"]["sales"] == []
+              and res["sampleMode"] == "sample" and res["migratedMode"] == "sample")
+        check("js v2: credit note lowers output VAT, cancelled excluded",
+              approx(res["credit"]["outputVat"], 112.0)
+              and approx(res["credit"]["salesNet"], 800.0)
+              and res["credit"]["cancelledCount"] == 1)
+        check("js v2: import preview accepts valid, numbered errors for dup/bad",
+              res["impAccepted"] == 2 and len(res["impRejected"]) == 2
+              and res["impRejected"][0]["row"] == 3)
+        check("js v2: Arabic headers/digits import",
+              res["impArAccepted"] == 1)
+        check("js v2: locked month import rejected",
+              res["lockedRejected"] >= 3)
+        check("js v2: JSON backup round-trip + foreign backup rejected",
+              res["backupMode"] == "sample" and "تطبيق اخر" in res["backupBad"])
+        check("js v2: internal deadline guidance, not official tax deadline",
+              res["dl"]["daysLeft"] == 2 and "ليس موعدا ضريبيا رسميا" in res["dl"]["label"]
+              and res["dlLate"]["daysLeft"] == -3)
+        check("js v2: formatted Excel sheets local incl handoff/withholding separate",
+              len(res["sheetNames"]) == 6 and res["xmlHasSheets"])
+        check("js v2: validation catches negative/rate/rejection reason",
+              len(res["valErr"]) >= 3)
         check("js: refundable/carried position labelled, negative",
               res["refund"]["netPosition"] < 0
               and "فائض" in res["refund"]["positionLabel"])
@@ -184,7 +245,7 @@ from openpyxl import load_workbook
 
 xlsx = os.path.join(ROOT, "vat-eta-preparation-tracker.xlsx")
 wb = load_workbook(xlsx)
-check("xlsx: 7 sheets", len(wb.sheetnames) == 7, str(wb.sheetnames))
+check("xlsx: 8 sheets v2", len(wb.sheetnames) == 8, str(wb.sheetnames))
 check("xlsx: all sheets RTL",
       all(wb[n].sheet_view.rightToLeft for n in wb.sheetnames))
 check("xlsx: print A4 fit-to-width on all sheets",
@@ -264,3 +325,4 @@ print(f"\n{PASS} passed, {FAIL} failed")
 if FAILURES:
     print("Failures:", "; ".join(FAILURES))
 sys.exit(1 if FAIL else 0)
+

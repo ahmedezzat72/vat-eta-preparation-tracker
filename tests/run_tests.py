@@ -40,7 +40,8 @@ EXPECTED = {
     "salesNet": 1012600.50, "outputVat": 140789.07, "salesGross": 1153389.57,
     "purchasesNet": 318650.75, "inputVatAll": 40411.11,
     "inputVatDeductible": 38423.11, "inputVatNonDeductible": 1988.00,
-    "netPosition": 102365.96, "acceptedVat": 116471.00,
+    "netPosition": 98165.96, "outputAdjustment": -2800.0,
+    "inputAdjustment": 1400.0, "adjustedOutput": 137989.07, "adjustedInput": 39823.11, "acceptedVat": 116471.00,
     "whtTotal": 9350.00, "whtByUs": 4050.00, "whtFromUs": 5300.00,
     "whtGoods": 6215.00, "whtServices": 3135.00,
     "readiness": 33.33, "acceptanceRate": 50.0,
@@ -61,7 +62,7 @@ check("html: zero external deps (no http src/href, no CDN)",
       and "cdn" not in html.lower() and "exceljs" not in html.lower())
 check("html: SAMPLE marked", html.count("SAMPLE") >= 15)
 check("html: preparation-only disclaimer",
-      "تجهيز بيانات فقط" in html and "لا تُقدّم إقرارات ضريبية" in html
+      "تجهيز بيانات فقط" in html and "لا تقدم إقرارات ضريبية" in html
       and "المكتب الخارجي" in html and "افتراضات قابلة للتعديل" in html)
 check("html: no forbidden claims",
       not re.search(r"Odoo|SAP|QuickBooks|Xero|Power BI|IFRS|\bPOS\b", html))
@@ -71,8 +72,8 @@ check("html: localStorage + CSV + print + handoff hooks",
       all(k in html for k in ["localStorage", "btn-export-data", "file-import",
                               "btn-print-handoff", "@media print", "btn-copy-handoff",
                               "btn-restore", "btn-clear"]))
-check("html v2: empty start, SAMPLE opt-in, wipe type مسح, guide",
-      all(k in html for k in ["v2 للاستخدام الحقيقي", "emptyState", "sampleState",
+check("html v3: empty start, SAMPLE opt-in, wipe type مسح, guide",
+      all(k in html for k in ["v3 للاستخدام الحقيقي", "emptyState", "sampleState",
                               "اعادة تهيئة / مسح كل البيانات", "اكتب كلمة مسح بالضبط",
                               "دليل الاستخدام", "تحميل SAMPLE الاختيارية"]))
 check("html v2: import preview/errors, Excel local, JSON, month lock",
@@ -86,9 +87,16 @@ check("html v2: lifecycle, missing docs, withholding separate, deadline guidance
 check("html: responsive standard",
       all(k in html for k in ["viewport-fit=cover", "safe-area-inset", "overflow-x:hidden",
                               "min-height:44px", "font-size:16px", ".table-scroll"]))
-check("readme: live demo + v2 real-use note",
+check("readme: live demo + v3 real-use note",
       "https://ahmedezzat72.github.io/vat-eta-preparation-tracker/" in readme
-      and "الاصدار v2 للاستخدام الحقيقي" in readme and "مسح" in readme)
+      and "الاصدار v3 للاستخدام الحقيقي" in readme and "مسح" in readme)
+check("html v3: adjustments gate gl rates trend sequence dark",
+      all(k in html for k in ["تسويات الفترة الموثقة", "بوابة الجاهزية", "readinessGate",
+                              "glReconciliation", "rateBreakdown", "monthlyTrend",
+                              "sequenceGaps", "checklistTemplate", "btn-theme",
+                              'data-theme="dark"', "تصنيف سبب الرفض", "حالة كود الصنف",
+                              "سبب عدم دخول المدخلات"]))
+check("html: no shadda", "\u0651" not in html and "\u0651" not in readme)
 check("readme: portfolio + github links",
       "https://ahmedezzat72.github.io/" in readme
       and "https://github.com/ahmedezzat72" in readme)
@@ -104,7 +112,7 @@ check("preview.svg: SAMPLE watermark + illustration label",
 # ------------------------------------------------------------- CSV consistency
 with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8") as fh:
     rows = list(csv.DictReader(fh))
-check("csv: 36 SAMPLE rows", len(rows) == 36, f"got {len(rows)}")
+check("csv: 38 SAMPLE rows", len(rows) == 38, f"got {len(rows)}")
 check("csv: all parties/items marked SAMPLE or internal owner",
       all("SAMPLE" in r["party"] or r["entity"] == "check" for r in rows))
 
@@ -169,11 +177,20 @@ const dlLate = deadlineInfo({deadline:'2026-02-06',reminderDays:5}, '2026-02-09'
 const sheets = exportSheets(sampleSt);
 const xml = buildSpreadsheetML(sampleSt);
 const valErr = validateRow('sale',{date:'2026-02-01',ref:'X',party:'Y',net:-5,rate:140,status:'rejected'},sampleSt,null);
+const gateSample = readinessGate(sampleSt,'2026-02-01');
+const gateReady = readinessGate({period:{glOutput:1400,glInput:0,glSales:10000,varianceNote:''},sales:[{date:'2026-01-01',ref:'INV-1',party:'A',net:10000,rate:14,status:'accepted',extra:'ETA-1'}],purchases:[],withholding:[],checks:[{date:'2026-02-01',ref:'handoff',party:'pack',status:'done',extra:'acc'}],adjustments:[]},'2026-01-15');
+const gl = glReconciliation(sampleSt);
+const rates = rateBreakdown(sampleSt);
+const trend = monthlyTrend(sampleSt);
+const gaps = sequenceGaps([{ref:'INV-1'},{ref:'INV-2'},{ref:'INV-4'}]);
+const tmpl = checklistTemplate(sampleSt.checks,'2026-02-06');
+const v2backup = restoreBackup({app:'vat-eta-preparation-tracker',version:2,state:{version:2,mode:'real',period:{company:'x',month:'2026-01'},sales:[],purchases:[],withholding:[],checks:[]}},SEED);
+const impAdj = importPreview(emptySt,[['entity','date','ref','party','net_or_base','status','extra','notes'],['adjustment','2026-02-01','ADJ-9','تسوية اختبار','-500','output','اعتماد','سبب موثق']],'auto');
 console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emptySt, sampleMode:sampleSt.mode,
  migratedMode:migrated.mode, credit, impAccepted:imp.accepted.length, impRejected:imp.rejected,
  impArAccepted:impAr.accepted.length, lockedRejected:lockedImp.rejected.length,
  backupMode:backupRt.mode, backupBad, dl, dlLate, sheetNames:sheets.map(x=>x.name),
- xmlHasSheets:xml.includes('مبيعات ودورة الفاتورة')&&xml.includes('خصم وتحصيل منفصل'), valErr}));
+ xmlHasSheets:xml.includes('مبيعات ودورة الفاتورة')&&xml.includes('خصم وتحصيل منفصل')&&xml.includes('تسويات فترة')&&xml.includes('بوابة ومطابقة'), valErr, gateSample, gateReady, gl, rates, trend, gaps, tmplCount:tmpl.length, v2backupVersion:v2backup.version, v2adj:v2backup.adjustments.length, impAdjAccepted:impAdj.accepted.length}));
 `);
 """
     out = subprocess.run([node, "-e", script,
@@ -197,8 +214,8 @@ console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emp
         check("js seed needsAttention=3, missingDocs=6, whtPending=3",
               s["needsAttention"] == 3 and s["missingDocs"] == 6
               and s["whtPending"] == 3)
-        check("js: 8 zero checks all zero",
-              len(res["z"]) == 8 and all(abs(c["diff"]) < 0.005 for c in res["z"]),
+        check("js: 13 zero checks all zero",
+              len(res["z"]) == 13 and all(abs(c["diff"]) < 0.005 for c in res["z"]),
               json.dumps(res["z"], ensure_ascii=False))
         check("js: CSV round-trip preserves KPIs",
               approx(res["rt"]["netPosition"], EXPECTED["netPosition"])
@@ -233,9 +250,23 @@ console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emp
               res["dl"]["daysLeft"] == 2 and "ليس موعدا ضريبيا رسميا" in res["dl"]["label"]
               and res["dlLate"]["daysLeft"] == -3)
         check("js v2: formatted Excel sheets local incl handoff/withholding separate",
-              len(res["sheetNames"]) == 6 and res["xmlHasSheets"])
+              len(res["sheetNames"]) == 9 and res["xmlHasSheets"])
         check("js v2: validation catches negative/rate/rejection reason",
               len(res["valErr"]) >= 3)
+        check("js v3: gate blocked on SAMPLE with explicit blockers",
+              res["gateSample"]["ready"] is False and res["gateSample"]["blockerCount"] >= 10)
+        check("js v3: gate ready when clean and GL ties",
+              res["gateReady"]["ready"] is True)
+        check("js v3: GL reconciliation diffs zero on SAMPLE",
+              all(abs(x["diff"]) < 0.005 for x in res["gl"]))
+        check("js v3: rate breakdown has 14/13/0 and trend net ties",
+              {r["rate"] for r in res["rates"]} == {14, 13, 0}
+              and approx(sum(r["netPosition"] for r in res["trend"]), EXPECTED["netPosition"]))
+        check("js v3: sequence gap detected",
+              res["gaps"] and res["gaps"][0]["missing"] == ["INV-3"])
+        check("js v3: checklist template adds only missing, v2 backup migrates, adjustment import",
+              res["tmplCount"] >= 1 and res["v2backupVersion"] == 3
+              and res["v2adj"] == 0 and res["impAdjAccepted"] == 1)
         check("js: refundable/carried position labelled, negative",
               res["refund"]["netPosition"] < 0
               and "فائض" in res["refund"]["positionLabel"])
@@ -245,7 +276,9 @@ from openpyxl import load_workbook
 
 xlsx = os.path.join(ROOT, "vat-eta-preparation-tracker.xlsx")
 wb = load_workbook(xlsx)
-check("xlsx: 8 sheets v2", len(wb.sheetnames) == 8, str(wb.sheetnames))
+check("xlsx: 11 sheets v3 Home first guide last", len(wb.sheetnames) == 11
+      and wb.sheetnames[0] == "الرئيسية" and wb.sheetnames[-1] == "دليل الاستخدام",
+      str(wb.sheetnames))
 check("xlsx: all sheets RTL",
       all(wb[n].sheet_view.rightToLeft for n in wb.sheetnames))
 check("xlsx: print A4 fit-to-width on all sheets",
@@ -272,7 +305,7 @@ check("xlsx: yellow input / blue formula fills",
       and ws["G5"].fill.fgColor.rgb.endswith("D6EAF8"))
 check("xlsx: data validations present",
       sum(len(wb[n].data_validations.dataValidation) for n in wb.sheetnames) >= 8)
-settings_text = " ".join(str(c.value) for row in wb["شرح وإعدادات"].iter_rows()
+settings_text = " ".join(str(c.value) for row in wb["دليل الاستخدام"].iter_rows()
                          for c in row if c.value)
 check("xlsx: disclaimer + editable-assumption note in settings",
       "تجهيز بيانات فقط" in settings_text and "افتراضات قابلة للتعديل" in settings_text)
@@ -304,21 +337,21 @@ if soffice:
                   approx(summ["B5"].value, EXPECTED["outputVat"]),
                   f"got {summ['B5'].value}")
             check("libreoffice: deductible input VAT KPI",
-                  approx(summ["B9"].value, EXPECTED["inputVatDeductible"]),
-                  f"got {summ['B9'].value}")
-            check("libreoffice: prepared net position KPI",
-                  approx(summ["B11"].value, EXPECTED["netPosition"]),
+                  approx(summ["B11"].value, EXPECTED["inputVatDeductible"]),
                   f"got {summ['B11'].value}")
+            check("libreoffice: prepared net position KPI",
+                  approx(summ["B15"].value, EXPECTED["netPosition"]),
+                  f"got {summ['B15'].value}")
             check("libreoffice: position label prepared-for-review",
-                  "مجهز للمراجعة" in str(summ["B12"].value))
+                  "مجهز للمراجعة" in str(summ["B16"].value))
             dash = wb2["لوحة وفحوصات"]
             diffs = []
             for row in dash.iter_rows(min_col=1, max_col=3):
                 label = str(row[0].value or "")
                 if "−" in label and isinstance(row[1].value, (int, float)):
                     diffs.append(row[1].value)
-            check("libreoffice: 7 workbook zero checks all zero",
-                  len(diffs) == 7 and all(abs(d) < 0.005 for d in diffs),
+            check("libreoffice: 9 workbook zero checks all zero",
+                  len(diffs) == 9 and all(abs(d) < 0.005 for d in diffs),
                   f"got {diffs}")
 
 print(f"\n{PASS} passed, {FAIL} failed")

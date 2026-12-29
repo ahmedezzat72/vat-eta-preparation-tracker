@@ -77,6 +77,10 @@ CHECKS = [
     ("تسليم للمكتب","تأكيد استلام المكتب الخارجي للملف SAMPLE","المكتب الخارجي SAMPLE","2026-02-06","قيد الانتظار","الإقرار والتقديم مسؤولية المكتب الخارجي"),
 ]
 
+ADJUSTMENTS = [
+    ("2026-01-28","ADJ-01","تصحيح مخرجات فترة سابقة SAMPLE","مخرجات",-2800,"اعتماد SAMPLE","سبب موثق SAMPLE لمراجعة المكتب"),
+    ("2026-01-29","ADJ-02","تسوية مدخلات فترة سابقة SAMPLE","مدخلات",1400,"اعتماد SAMPLE","سبب موثق SAMPLE لمراجعة المكتب"),
+]
 wb = Workbook()
 
 def sheet(name, widths, title, subtitle):
@@ -121,47 +125,46 @@ def put(ws, r, c, v, fill=None, fmt=None, font=NORMAL, align="right"):
 from datetime import date
 def d(s): y, m, dd = map(int, s.split("-")); return date(y, m, dd)
 
-# 1 settings ---------------------------------------------------------------
-ws = sheet("شرح وإعدادات", [34, 26, 70], "مكتب تجهيز القيمة المضافة والفوترة الإلكترونية — SAMPLE",
-           "تجهيز بيانات المبيعات والمشتريات وحالة رفع الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة، ثم تسليم ملف مرتب للمكتب الخارجي.")
-rows = [
-    ("الفترة المجهزة (SAMPLE)", "يناير 2026", "غيّرها كل فترة؛ انسخ الملف وامسح الإدخالات الصفراء فقط لبدء فترة جديدة."),
-    ("الشركة (SAMPLE)", "شركة المثال SAMPLE", "اسم خيالي للعرض فقط."),
-    ("المكتب الخارجي (SAMPLE)", "مكتب المحاسبة الخارجي SAMPLE", "المسؤول عن مراجعة الرقم المجهز وتقديم الإقرار."),
-    ("نسبة ضريبة القيمة المضافة الافتراضية %", 14, "افتراض قابل للتعديل في كل فاتورة — أكّد النسبة الصحيحة مع المكتب الخارجي."),
-    ("نسبة خصم السلع الافتراضية %", 1, "افتراض قابل للتعديل في كل إيصال."),
-    ("نسبة خصم الخدمات الافتراضية %", 5, "افتراض قابل للتعديل في كل إيصال."),
-    ("العملة", "جنيه مصري (EGP)", "كل المبالغ بالجنيه، والتقريب لأقرب قرش."),
-    ("موعد التسليم الداخلي للمكتب (SAMPLE)", "2026-02-06", "موعد داخلي فقط وليس موعدا ضريبيا رسميا ولا ارشادا ضريبيا، اكد المواعيد الرسمية مع المكتب."),
-    ("تنبيه قبل الموعد الداخلي بايام", 5, "تنبيه تنظيمي داخلي لتجهيز الحزمة."),
-    ("الاصدار", "v2 للاستخدام الحقيقي — 2026-12-27", "بداية فارغة في الويب وSAMPLE اختيارية، قفل شهر ونسخة JSON واستيراد بمعاينة."),
+# 1 home -------------------------------------------------------------------
+ws = sheet("الرئيسية", [42, 26, 58], "الرئيسية — مكتب تجهيز القيمة المضافة والفوترة الإلكترونية v3 SAMPLE",
+           "تجهيز بيانات فقط لمراجعة المكتب الخارجي، من غير تقديم اقرارات ومن غير استشارة ضريبية. اصفر ادخال وازرق معادلة.")
+home_rows = [
+    ("الرقم المجهز لمراجعة المكتب", "='ملخص الفترة والتسليم'!B15"),
+    ("ضريبة المخرجات المعدلة", "='ملخص الفترة والتسليم'!B8"),
+    ("ضريبة المدخلات المعدلة الداخلة", "='ملخص الفترة والتسليم'!B14"),
+    ("جاهزية حزمة التسليم %", "='ملخص الفترة والتسليم'!B22"),
 ]
 r = 4
-for label, val, note in rows:
+for label, formula in home_rows:
     put(ws, r, 1, label, SUB, font=BOLD)
-    put(ws, r, 2, val, YELLOW, PCT if isinstance(val, (int, float)) else None, align="center")
-    put(ws, r, 3, note)
-    ws.row_dimensions[r].height = 26; r += 1
-guide = [
-    "الأصفر = إدخال يدوي، الأزرق = معادلة حية لا تُكتب فوقها.",
-    "حالة الفاتورة الالكترونية: مسودة ثم جاهزة للرفع ثم مرفوعة ثم مقبولة او مرفوضة او تحتاج اصلاح او اشعار دائن يخفض المخرجات او ملغاة لا تدخل الرقم المجهز.",
-    "«قابلة للخصم في التجهيز» تعني أن ضريبة مدخلات المشتريات دخلت الرقم المجهز لمراجعة المكتب — القرار النهائي للمكتب الخارجي.",
-    "إيصالات الخصم والتحصيل تُتابع لوحدها ولا تُخصم من رقم ضريبة القيمة المضافة المجهز في هذا الملف.",
-    "الرقم النهائي في ملخص الفترة «مجهز لمراجعة المكتب» وليس إقرارا ولا مبلغا واجب السداد بذاته.",
-    DISCLAIMER,
-]
+    put(ws, r, 2, formula, BLUE, MONEY, font=BOLD, align="center")
+    r += 1
 r += 1
-for g in guide:
-    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
-    put(ws, r, 1, "• " + g, font=BOLD if g == DISCLAIMER else NORMAL)
-    ws.row_dimensions[r].height = 34; r += 1
+put(ws, r, 1, "روابط الشيتات", HEAD, font=HEAD_F); put(ws, r, 2, "رابط", HEAD, font=HEAD_F, align="center"); put(ws, r, 3, "الغرض", HEAD, font=HEAD_F, align="center"); r += 1
+for name, purpose in [("فواتير المبيعات","حالة الفوترة وكود الصنف وتصنيف الرفض ومسؤول المتابعة"),
+                      ("فواتير المشتريات","مدخلات داخلة او غير داخلة بسبب ومرجع مستند"),
+                      ("تسويات الفترة","تصحيحات موقعة بسبب واعتماد"),
+                      ("إيصالات الخصم والتحصيل","متابعة منفصلة عن القيمة المضافة"),
+                      ("المستندات والتسليم","ناقص وتسليم بمسؤول وموعد"),
+                      ("ملخص الفترة والتسليم","الرقم المجهز بعد التسويات"),
+                      ("لوحة وفحوصات","مؤشرات وفحوصات صفرية"),
+                      ("بوابة ومطابقة","موانع ومطابقة دفاتر وتحليل نسب"),
+                      ("متابعة ومواعيد وتسليم","حالات وموعد داخلي وحزمة"),
+                      ("دليل الاستخدام","شرح واعدادات وتنبيه في اخر شيت")]:
+    put(ws, r, 1, name, SUB, font=BOLD)
+    c = put(ws, r, 2, f'=HYPERLINK("#\'{name}\'!A1","افتح")', BLUE, font=BOLD, align="center")
+    put(ws, r, 3, purpose)
+    r += 1
+r += 1
+ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
+put(ws, r, 1, DISCLAIMER, font=BOLD); ws.row_dimensions[r].height = 42
 
 # 2 sales ------------------------------------------------------------------
-ws = sheet("فواتير المبيعات", [13, 13, 30, 15, 16, 11, 16, 16, 15, 18, 26],
+ws = sheet("فواتير المبيعات", [13, 13, 30, 15, 16, 11, 16, 16, 15, 18, 26, 16, 16, 20],
            "فواتير المبيعات وحالة الفوترة الإلكترونية — SAMPLE",
            "الصافي والنسبة إدخال أصفر، والضريبة والإجمالي معادلات زرقاء. تابع حالة الرفع حتى القبول أو الإصلاح.")
 header(ws, 4, ["التاريخ","رقم الفاتورة","العميل","الرقم الضريبي","الصافي قبل الضريبة","النسبة %",
-               "ضريبة المخرجات","الإجمالي","حالة الفاتورة الإلكترونية","مرجع الرفع","ملاحظات"])
+               "ضريبة المخرجات","الإجمالي","حالة الفاتورة الإلكترونية","مرجع الرفع","ملاحظات","حالة كود الصنف","تصنيف الرفض","مسؤول المتابعة"])
 LAST_S = 4 + 40
 for i in range(40):
     r = 5 + i
@@ -177,19 +180,26 @@ for i in range(40):
     put(ws, r, 9, row[6] if row else None, YELLOW, align="center")
     put(ws, r, 10, row[7] if row else None, YELLOW, align="center")
     put(ws, r, 11, row[8] if row else None, YELLOW)
+    extra_sale = {6:("كود جاهز","رقم ضريبي","المبيعات SAMPLE"),7:("كود ناقص","كود صنف","المحاسب SAMPLE"),8:("كود غير معروف","","المبيعات SAMPLE")}.get(i,("","",""))
+    put(ws, r, 12, extra_sale[0] or None, YELLOW, align="center")
+    put(ws, r, 13, extra_sale[1] or None, YELLOW, align="center")
+    put(ws, r, 14, extra_sale[2] or None, YELLOW, align="center")
 dv = DataValidation(type="list", formula1='"مسودة,جاهزة للرفع,مرفوعة,مقبولة,مرفوضة,تحتاج إصلاح,اشعار دائن,ملغاة"', allow_blank=True)
 ws.add_data_validation(dv); dv.add(f"I5:I{LAST_S}")
+for formula, rng in [('"كود جاهز,كود ناقص,كود غير معروف"', f"L5:L{LAST_S}"), ('"رقم ضريبي,كود صنف,اجماليات,توقيع او شهادة,بيانات عميل,اخرى"', f"M5:M{LAST_S}")]:
+    dv = DataValidation(type="list", formula1=formula, allow_blank=True)
+    ws.add_data_validation(dv); dv.add(rng)
 tr = LAST_S + 1
 put(ws, tr, 3, "الإجمالي", SUB, font=BOLD)
 for col in "EGH":
     put(ws, tr, "ABCDEFGH".index(col) + 1, f"=SUM({col}5:{col}{LAST_S})", BLUE, MONEY, font=BOLD)
 
 # 3 purchases --------------------------------------------------------------
-ws = sheet("فواتير المشتريات", [13, 13, 30, 15, 16, 11, 16, 16, 15, 15, 26],
+ws = sheet("فواتير المشتريات", [13, 13, 30, 15, 16, 11, 16, 16, 15, 15, 26, 20, 30],
            "فواتير المشتريات وضريبة المدخلات — SAMPLE",
-           "علّم هل ضريبة المدخلات داخلة في الرقم المجهز للخصم، وتابع استلام الفاتورة الإلكترونية من المورد.")
+           "علم هل ضريبة المدخلات داخلة في الرقم المجهز للخصم، وتابع استلام الفاتورة الإلكترونية من المورد.")
 header(ws, 4, ["التاريخ","رقم الفاتورة","المورد","الرقم الضريبي","الصافي قبل الضريبة","النسبة %",
-               "ضريبة المدخلات","الإجمالي","قابلة للخصم في التجهيز؟","حالة المستند","ملاحظات"])
+               "ضريبة المدخلات","الإجمالي","قابلة للخصم في التجهيز؟","حالة المستند","ملاحظات","مرجع المستند","سبب عدم الدخول"])
 LAST_P = 4 + 40
 for i in range(40):
     r = 5 + i
@@ -205,6 +215,8 @@ for i in range(40):
     put(ws, r, 9, row[6] if row else None, YELLOW, align="center")
     put(ws, r, 10, row[7] if row else None, YELLOW, align="center")
     put(ws, r, 11, row[8] if row else None, YELLOW)
+    put(ws, r, 12, ("ETA-PUR-SAMPLE" if row and row[7]=="مستلمة" else None), YELLOW, align="center")
+    put(ws, r, 13, ({4:"بدون ضريبة قيمة مضافة في المثال SAMPLE",6:"مستند غير مستلم SAMPLE"}.get(i) or None), YELLOW)
 for formula, rng in [('"نعم,لا"', f"I5:I{LAST_P}"), ('"مستلمة,صورة فقط,ناقصة"', f"J5:J{LAST_P}")]:
     dv = DataValidation(type="list", formula1=formula, allow_blank=True)
     ws.add_data_validation(dv); dv.add(rng)
@@ -212,6 +224,28 @@ tr = LAST_P + 1
 put(ws, tr, 3, "الإجمالي", SUB, font=BOLD)
 for col in "EGH":
     put(ws, tr, "ABCDEFGH".index(col) + 1, f"=SUM({col}5:{col}{LAST_P})", BLUE, MONEY, font=BOLD)
+
+# 3b adjustments -----------------------------------------------------------
+ws = sheet("تسويات الفترة", [13, 15, 42, 16, 18, 22, 42],
+           "تسويات الفترة الموثقة — SAMPLE",
+           "مبلغ موقع موجب يزيد وسالب يخفض، بسبب واعتماد. تدخل الرقم المجهز منفصلة عن الفواتير.")
+header(ws, 4, ["التاريخ","مرجع التسوية","بيان التسوية","النوع","المبلغ الموقع","الاعتماد","سبب التسوية"])
+LAST_A = 4 + 25
+for i in range(25):
+    r = 5 + i
+    row = ADJUSTMENTS[i] if i < len(ADJUSTMENTS) else None
+    put(ws, r, 1, d(row[0]) if row else None, YELLOW, DATEF, align="center")
+    put(ws, r, 2, row[1] if row else None, YELLOW, align="center")
+    put(ws, r, 3, row[2] if row else None, YELLOW)
+    put(ws, r, 4, row[3] if row else None, YELLOW, align="center")
+    put(ws, r, 5, row[4] if row else None, YELLOW, MONEY)
+    put(ws, r, 6, row[5] if row else None, YELLOW, align="center")
+    put(ws, r, 7, row[6] if row else None, YELLOW)
+dv = DataValidation(type="list", formula1='"مخرجات,مدخلات"', allow_blank=True)
+ws.add_data_validation(dv); dv.add(f"D5:D{LAST_A}")
+tr = LAST_A + 1
+put(ws, tr, 3, "اجمالي التسويات", SUB, font=BOLD)
+put(ws, tr, 5, f"=SUM(E5:E{LAST_A})", BLUE, MONEY, font=BOLD)
 
 # 4 withholding ------------------------------------------------------------
 ws = sheet("إيصالات الخصم والتحصيل", [13, 13, 30, 12, 17, 16, 11, 16, 16, 26],
@@ -262,11 +296,13 @@ for formula, rng in [('"مستند ناقص,تسليم للمكتب"', f"A5:A{LA
     dv = DataValidation(type="list", formula1=formula, allow_blank=True)
     ws.add_data_validation(dv); dv.add(rng)
 
-S, P, W, C = "'فواتير المبيعات'", "'فواتير المشتريات'", "'إيصالات الخصم والتحصيل'", "'المستندات والتسليم'"
+S, P, W, C, A = "'فواتير المبيعات'", "'فواتير المشتريات'", "'إيصالات الخصم والتحصيل'", "'المستندات والتسليم'", "'تسويات الفترة'"
 OUT_VAT = f"SUM({S}!G5:G{LAST_S})"
 IN_ALL = f"SUM({P}!G5:G{LAST_P})"
 IN_DED = f'SUMIFS({P}!G5:G{LAST_P},{P}!I5:I{LAST_P},"نعم")'
 IN_NON = f'SUMIFS({P}!G5:G{LAST_P},{P}!I5:I{LAST_P},"لا")'
+OUT_ADJ = f'SUMIFS({A}!E5:E{LAST_A},{A}!D5:D{LAST_A},"مخرجات")'
+IN_ADJ = f'SUMIFS({A}!E5:E{LAST_A},{A}!D5:D{LAST_A},"مدخلات")'
 
 # 6 period summary ---------------------------------------------------------
 ws = sheet("ملخص الفترة والتسليم", [52, 22, 52], "ملخص الفترة المجهز وحزمة التسليم — SAMPLE",
@@ -275,12 +311,16 @@ summary = [
     ("إجمالي مبيعات الفترة (صافي موقع)", f"=SUM({S}!E5:E{LAST_S})-2*SUMIFS({S}!E5:E{LAST_S},{S}!I5:I{LAST_S},\"اشعار دائن\")-SUMIFS({S}!E5:E{LAST_S},{S}!I5:I{LAST_S},\"ملغاة\")", MONEY),
     ("ضريبة المخرجات على فواتير المبيعات", f"={OUT_VAT}", MONEY),
     ("منها: ضريبة فواتير مقبولة إلكترونيا", f'=SUMIFS({S}!G5:G{LAST_S},{S}!I5:I{LAST_S},"مقبولة")', MONEY),
+    ("تسويات المخرجات الموثقة", f"={OUT_ADJ}", MONEY),
+    ("ضريبة المخرجات المعدلة", "=ROUND(B5+B7,2)", MONEY),
     ("إجمالي مشتريات الفترة (صافي)", f"=SUM({P}!E5:E{LAST_P})", MONEY),
     ("ضريبة المدخلات كلها", f"={IN_ALL}", MONEY),
     ("ضريبة مدخلات داخلة في التجهيز للخصم", f"={IN_DED}", MONEY),
     ("ضريبة مدخلات غير داخلة في التجهيز", f"={IN_NON}", MONEY),
-    ("الرقم المجهز لمراجعة المكتب (مخرجات − مدخلات قابلة للخصم)", f"=ROUND({OUT_VAT}-{IN_DED},2)", MONEY),
-    ("تفسير الرقم المجهز", f'=IF(B11>0,"مستحق مجهز للمراجعة",IF(B11<0,"فائض/قابل للترحيل مجهز للمراجعة","لا شيء مجهز"))', None),
+    ("تسويات المدخلات الموثقة", f"={IN_ADJ}", MONEY),
+    ("ضريبة المدخلات المعدلة الداخلة", "=ROUND(B11+B13,2)", MONEY),
+    ("الرقم المجهز لمراجعة المكتب (مخرجات معدلة − مدخلات معدلة)", "=ROUND(B8-B14,2)", MONEY),
+    ("تفسير الرقم المجهز", f'=IF(B15>0,"مستحق مجهز للمراجعة",IF(B15<0,"فائض/قابل للترحيل مجهز للمراجعة","لا شيء مجهز"))', None),
     ("إيصالات خصم: خصمناه من موردين", f'=SUMIFS({W}!H5:H{LAST_W},{W}!E5:E{LAST_W},"خصمناه من مورد")', MONEY),
     ("إيصالات خصم: اتخصم منا لدى عملاء", f'=SUMIFS({W}!H5:H{LAST_W},{W}!E5:E{LAST_W},"اتخصم منا")', MONEY),
     ("فواتير مبيعات مقبولة / كل الفواتير",
@@ -314,7 +354,7 @@ ws = sheet("لوحة وفحوصات", [52, 22, 30], "لوحة المتابعة �
 kpis = [
     ("ضريبة المخرجات", f"={OUT_VAT}"),
     ("ضريبة مدخلات قابلة للخصم في التجهيز", f"={IN_DED}"),
-    ("الرقم المجهز لمراجعة المكتب", f"=ROUND({OUT_VAT}-{IN_DED},2)"),
+    ("الرقم المجهز لمراجعة المكتب", "='ملخص الفترة والتسليم'!B15"),
     ("إجمالي إيصالات الخصم والتحصيل", f"=SUM({W}!H5:H{LAST_W})"),
     ("بنود ناقصة أو قيد الانتظار", f'=COUNTIF({C}!E5:E{LAST_C},"ناقص")+COUNTIF({C}!E5:E{LAST_C},"قيد الانتظار")'),
 ]
@@ -336,8 +376,12 @@ checks = [
      f"=ROUND(SUM({P}!H5:H{LAST_P})-SUM({P}!E5:E{LAST_P})-SUM({P}!G5:G{LAST_P}),2)"),
     ("مدخلات: الكل − (قابلة للخصم + غير قابلة)",
      f"=ROUND({IN_ALL}-{IN_DED}-{IN_NON},2)"),
-    ("الرقم المجهز − (المخرجات − المدخلات القابلة)",
-     f"=ROUND('ملخص الفترة والتسليم'!B11-({OUT_VAT}-{IN_DED}),2)"),
+    ("الرقم المجهز − (المخرجات المعدلة − المدخلات المعدلة)",
+     f"=ROUND('ملخص الفترة والتسليم'!B15-(('ملخص الفترة والتسليم'!B8)-('ملخص الفترة والتسليم'!B14)),2)"),
+    ("تسويات: الكل − (مخرجات + مدخلات)",
+     f"=ROUND(SUM({A}!E5:E{LAST_A})-{OUT_ADJ}-{IN_ADJ},2)"),
+    ("تحليل النسب: مخرجات النسب − مخرجات الفواتير",
+     f"=ROUND(SUM('بوابة ومطابقة'!C18:C21)-{OUT_VAT},2)"),
     ("حالات الفواتير: مجموع الحالات − عدد الفواتير",
      f'=SUM(COUNTIF({S}!I5:I{LAST_S},"مسودة"),COUNTIF({S}!I5:I{LAST_S},"جاهزة للرفع"),'
      f'COUNTIF({S}!I5:I{LAST_S},"مرفوعة"),COUNTIF({S}!I5:I{LAST_S},"مقبولة"),'
@@ -358,8 +402,60 @@ for label, formula in checks:
 ws.merge_cells(start_row=r + 1, start_column=1, end_row=r + 1, end_column=3)
 put(ws, r + 1, 1, DISCLAIMER, font=BOLD); ws.row_dimensions[r + 1].height = 40
 
+# 7b gate and reconciliation ----------------------------------------------
+ws = sheet("بوابة ومطابقة", [52, 22, 22, 58], "بوابة الجاهزية والمطابقة والتحليل — SAMPLE v3",
+           "موانع صريحة قبل التسليم، ومطابقة مع ارصدة دفاتر تدخلها، وتحليل حسب النسبة. تجهيز فقط.")
+gate = [
+    ("فواتير مرفوضة او تحتاج اصلاح", f'=COUNTIF({S}!I5:I{LAST_S},"مرفوضة")+COUNTIF({S}!I5:I{LAST_S},"تحتاج إصلاح")'),
+    ("فواتير مسودة او جاهزة للرفع", f'=COUNTIF({S}!I5:I{LAST_S},"مسودة")+COUNTIF({S}!I5:I{LAST_S},"جاهزة للرفع")'),
+    ("بنود مستندات وتسليم غير مكتملة", f'=COUNTIF({C}!E5:E{LAST_C},"ناقص")+COUNTIF({C}!E5:E{LAST_C},"قيد الانتظار")'),
+    ("مدخلات داخلة ومستندها غير مستلم", f'=COUNTIFS({P}!I5:I{LAST_P},"نعم",{P}!J5:J{LAST_P},"صورة فقط")+COUNTIFS({P}!I5:I{LAST_P},"نعم",{P}!J5:J{LAST_P},"ناقصة")'),
+    ("فواتير مقبولة من غير مرجع رفع", f'=COUNTIFS({S}!I5:I{LAST_S},"مقبولة",{S}!J5:J{LAST_S},"")'),
+]
+r = 4
+put(ws, r, 1, "موانع بوابة الجاهزية", HEAD, font=HEAD_F); put(ws, r, 2, "العدد", HEAD, font=HEAD_F, align="center"); r += 1
+gate_first = r
+for label, formula in gate:
+    put(ws, r, 1, label, SUB, font=BOLD)
+    put(ws, r, 2, formula, BLUE, '0', font=BOLD, align="center")
+    r += 1
+put(ws, r, 1, "حكم البوابة", SUB, font=BOLD)
+put(ws, r, 2, f'=IF(SUM(B{gate_first}:B{r-1})=0,"جاهزة للتسليم للمكتب","غير جاهزة")', BLUE, font=BOLD, align="center")
+r += 2
+put(ws, r, 1, "المطابقة مع حسابات الرقابة في الدفاتر", HEAD, font=HEAD_F)
+put(ws, r, 2, "رصيد الدفاتر ادخال", HEAD, font=HEAD_F, align="center")
+put(ws, r, 3, "الفرق مجهز ناقص دفاتر", HEAD, font=HEAD_F, align="center")
+put(ws, r, 4, "تفسير الفرق", HEAD, font=HEAD_F, align="center"); r += 1
+gl_rows = [("ضريبة المخرجات المعدلة", "='ملخص الفترة والتسليم'!B8", 137989.07),
+           ("ضريبة المدخلات المعدلة الداخلة", "='ملخص الفترة والتسليم'!B14", 39823.11),
+           ("صافي المبيعات الموقع", "='ملخص الفترة والتسليم'!B4", 1012600.50)]
+for label, prepared, gl in gl_rows:
+    put(ws, r, 1, label, SUB, font=BOLD)
+    put(ws, r, 2, gl, YELLOW, MONEY, align="center")
+    # prepared stored in comment-like formula via difference directly
+    put(ws, r, 3, f"=ROUND({prepared[1:]}-B{r},2)", BLUE, MONEY, font=BOLD, align="center")
+    put(ws, r, 4, None, YELLOW)
+    r += 1
+r += 1
+# rate breakdown rows 18-21 referenced by dashboard check; pad/align explicitly
+while r < 17:
+    r += 1
+put(ws, 17, 1, "التحليل حسب النسبة %", HEAD, font=HEAD_F)
+put(ws, 17, 2, "صافي مبيعات", HEAD, font=HEAD_F, align="center")
+put(ws, 17, 3, "مخرجات", HEAD, font=HEAD_F, align="center")
+put(ws, 17, 4, "مدخلات داخلة", HEAD, font=HEAD_F, align="center")
+for i, rate in enumerate([14, 13, 0, 5]):
+    rr = 18 + i
+    put(ws, rr, 1, rate, YELLOW, PCT, font=BOLD, align="center")
+    put(ws, rr, 2, f"=SUMIFS({S}!E5:E{LAST_S},{S}!F5:F{LAST_S},A{rr})-2*SUMIFS({S}!E5:E{LAST_S},{S}!F5:F{LAST_S},A{rr},{S}!I5:I{LAST_S},\"اشعار دائن\")-SUMIFS({S}!E5:E{LAST_S},{S}!F5:F{LAST_S},A{rr},{S}!I5:I{LAST_S},\"ملغاة\")", BLUE, MONEY, align="center")
+    put(ws, rr, 3, f"=SUMIFS({S}!G5:G{LAST_S},{S}!F5:F{LAST_S},A{rr})", BLUE, MONEY, align="center")
+    put(ws, rr, 4, f"=SUMIFS({P}!G5:G{LAST_P},{P}!F5:F{LAST_P},A{rr},{P}!I5:I{LAST_P},\"نعم\")", BLUE, MONEY, align="center")
+ws.merge_cells(start_row=23, start_column=1, end_row=23, end_column=4)
+put(ws, 23, 1, "نسبة صفر تعرض كما سجلتها فقط ومعالجتها يؤكدها المكتب. " + DISCLAIMER, font=BOLD)
+ws.row_dimensions[23].height = 42
+
 # 8 follow-up, internal deadline and handoff --------------------------------
-ws = sheet("متابعة ومواعيد وتسليم", [52, 22, 52], "متابعة دورة الفاتورة والموعد الداخلي وحزمة التسليم — SAMPLE v2",
+ws = sheet("متابعة ومواعيد وتسليم", [52, 22, 52], "متابعة دورة الفاتورة والموعد الداخلي وحزمة التسليم — SAMPLE v3",
            "موعد داخلي لتسليم الحزمة للمكتب فقط، ليس موعدا ضريبيا رسميا ولا ارشادا ضريبيا. تجهيز بيانات فقط.")
 follow = [
     ("فواتير مسودة", f'=COUNTIF({S}!I5:I{LAST_S},"مسودة")'),
@@ -396,8 +492,47 @@ for n in handoff:
     put(ws, r, 1, "• " + n, font=BOLD); ws.row_dimensions[r].height = 36; r += 1
 
 
+# 1 settings ---------------------------------------------------------------
+ws = sheet("دليل الاستخدام", [34, 26, 70], "مكتب تجهيز القيمة المضافة والفوترة الإلكترونية — SAMPLE",
+           "تجهيز بيانات المبيعات والمشتريات وحالة رفع الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة، ثم تسليم ملف مرتب للمكتب الخارجي.")
+rows = [
+    ("الفترة المجهزة (SAMPLE)", "يناير 2026", "غيرها كل فترة؛ انسخ الملف وامسح الإدخالات الصفراء فقط لبدء فترة جديدة."),
+    ("الشركة (SAMPLE)", "شركة المثال SAMPLE", "اسم خيالي للعرض فقط."),
+    ("المكتب الخارجي (SAMPLE)", "مكتب المحاسبة الخارجي SAMPLE", "المسؤول عن مراجعة الرقم المجهز وتقديم الإقرار."),
+    ("نسبة ضريبة القيمة المضافة الافتراضية %", 14, "افتراض قابل للتعديل في كل فاتورة — أكد النسبة الصحيحة مع المكتب الخارجي."),
+    ("نسبة خصم السلع الافتراضية %", 1, "افتراض قابل للتعديل في كل إيصال."),
+    ("نسبة خصم الخدمات الافتراضية %", 5, "افتراض قابل للتعديل في كل إيصال."),
+    ("العملة", "جنيه مصري (EGP)", "كل المبالغ بالجنيه، والتقريب لأقرب قرش."),
+    ("موعد التسليم الداخلي للمكتب (SAMPLE)", "2026-02-06", "موعد داخلي فقط وليس موعدا ضريبيا رسميا ولا ارشادا ضريبيا، اكد المواعيد الرسمية مع المكتب."),
+    ("تنبيه قبل الموعد الداخلي بايام", 5, "تنبيه تنظيمي داخلي لتجهيز الحزمة."),
+    ("الاصدار", "v3 للاستخدام الحقيقي — 2026-12-29", "تسويات فترة وبوابة جاهزية ومطابقة دفاتر وتحليل نسب وشهر وفجوات تسلسل ووضع ليلي، مع ترحيل v1 وv2."),
+]
+r = 4
+for label, val, note in rows:
+    put(ws, r, 1, label, SUB, font=BOLD)
+    put(ws, r, 2, val, YELLOW, PCT if isinstance(val, (int, float)) else None, align="center")
+    put(ws, r, 3, note)
+    ws.row_dimensions[r].height = 26; r += 1
+guide = [
+    "الأصفر = إدخال يدوي، الأزرق = معادلة حية لا تكتب فوقها.",
+    "حالة الفاتورة الالكترونية: مسودة ثم جاهزة للرفع ثم مرفوعة ثم مقبولة او مرفوضة او تحتاج اصلاح او اشعار دائن يخفض المخرجات او ملغاة لا تدخل الرقم المجهز.",
+    "«قابلة للخصم في التجهيز» تعني أن ضريبة مدخلات المشتريات دخلت الرقم المجهز لمراجعة المكتب — القرار النهائي للمكتب الخارجي.",
+    "إيصالات الخصم والتحصيل تتابع لوحدها ولا تخصم من رقم ضريبة القيمة المضافة المجهز في هذا الملف.",
+    "الرقم النهائي في ملخص الفترة «مجهز لمراجعة المكتب» وليس إقرارا ولا مبلغا واجب السداد بذاته.",
+    "تسويات الفترة مبلغ موقع على المخرجات او المدخلات بسبب واعتماد، وتدخل الرقم المجهز منفصلة عن الفواتير.",
+    "بوابة الجاهزية تمنع اعتبار الحزمة جاهزة مع مرفوض او اصلاح او مسودة او جاهزة للرفع او مستند ناقص او فرق مطابقة بلا تفسير.",
+    "ارصدة حسابات الرقابة في شيت بوابة ومطابقة تدخل من دفاترك، واي فرق يحتاج تفسير مكتوب.",
+    DISCLAIMER,
+]
+r += 1
+for g in guide:
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
+    put(ws, r, 1, "• " + g, font=BOLD if g == DISCLAIMER else NORMAL)
+    ws.row_dimensions[r].height = 34; r += 1
+
+
 wb.properties.creator = "Ahmed Ezzat Ahmed"
-wb.properties.title = "VAT/ETA Preparation Tracker v2 — SAMPLE"
+wb.properties.title = "VAT/ETA Preparation Tracker v3 — SAMPLE"
 wb.properties.description = "SAMPLE VAT/ETA data preparation tracker. Not tax filing or tax advice."
 wb.save(OUT)
 print("saved", OUT)

@@ -74,14 +74,14 @@ check("html: localStorage + CSV + print + handoff hooks",
                               "btn-restore", "btn-clear"]))
 check("html v3: empty start, SAMPLE opt-in, wipe type مسح, guide",
       all(k in html for k in ["v3 للاستخدام الحقيقي", "emptyState", "sampleState",
-                              "اعادة تهيئة / مسح كل البيانات", "اكتب كلمة مسح بالضبط",
-                              "دليل الاستخدام", "تحميل SAMPLE الاختيارية"]))
+                              "إعادة تهيئة / مسح كل البيانات", "اكتب كلمة مسح بالضبط",
+                              "دليل الاستخدام", "استخدام بيانات SAMPLE التجريبية الاختيارية"]))
 check("html v2: import preview/errors, Excel local, JSON, month lock",
-      all(k in html for k in ["importPreview", "اخطاء مرقمة بالصف", "buildSpreadsheetML",
+      all(k in html for k in ["importPreview", "أخطاء مرقمة برقم الصف", "buildSpreadsheetML",
                               "btn-export-excel", "makeBackup", "restoreBackup",
                               "lockedMonths", "قفل شهر الفترة", "فك القفل الموثق"]))
 check("html v2: lifecycle, missing docs, withholding separate, deadline guidance",
-      all(k in html for k in ["اشعار دائن", "ملغاة", "سبب الرفض", "الخطوة التالية",
+      all(k in html for k in ["إشعار دائن", "ملغاة", "سبب الرفض", "الخطوة التالية",
                               "موعد داخلي", "ليس موعدا ضريبيا رسميا",
                               "منفصلة تماما عن رقم القيمة المضافة"]))
 check("html: responsive standard",
@@ -89,19 +89,19 @@ check("html: responsive standard",
                               "min-height:44px", "font-size:16px", ".table-scroll"]))
 check("readme: live demo + v3 real-use note",
       "https://ahmedezzat72.github.io/vat-eta-preparation-tracker/" in readme
-      and "الاصدار v3 للاستخدام الحقيقي" in readme and "مسح" in readme)
+      and "الإصدار v3 للاستخدام الحقيقي" in readme and "مسح" in readme)
 check("html v3: adjustments gate gl rates trend sequence dark",
-      all(k in html for k in ["تسويات الفترة الموثقة", "بوابة الجاهزية", "readinessGate",
+      all(k in html for k in ["تسويات الفترة الموثقة", "فحص الجاهزية قبل التسليم", "readinessGate",
                               "glReconciliation", "rateBreakdown", "monthlyTrend",
                               "sequenceGaps", "checklistTemplate", "btn-theme",
                               'data-theme="dark"', "تصنيف سبب الرفض", "حالة كود الصنف",
-                              "سبب عدم دخول المدخلات"]))
+                              "سبب عدم حساب ضريبة المدخلات"]))
 check("html: no shadda", "\u0651" not in html and "\u0651" not in readme)
 check("readme: portfolio + github links",
       "https://ahmedezzat72.github.io/" in readme
       and "https://github.com/ahmedezzat72" in readme)
 check("readme: illustration-not-screenshot note",
-      "رسم توضيحي" in readme and "مش لقطة شاشة" in readme)
+      "رسم توضيحي" in readme and "ليست لقطة شاشة" in readme)
 check("readme: disclaimer Arabic + English",
       "تجهيز بيانات فقط" in readme and "does not file tax returns" in readme)
 check("readme: no forbidden claims",
@@ -110,30 +110,36 @@ check("preview.svg: SAMPLE watermark + illustration label",
       "SAMPLE" in svg and "رسم توضيحي" in svg)
 
 # ------------------------------------------------------------- CSV consistency
-with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8") as fh:
+with open(os.path.join(ROOT, "sample-data.csv"), encoding="utf-8-sig") as fh:
     rows = list(csv.DictReader(fh))
 check("csv: 38 SAMPLE rows", len(rows) == 38, f"got {len(rows)}")
+check("csv: Arabic headers + DD/MM/YYYY dates",
+      list(rows[0].keys())[0] == "نوع المستند"
+      and all(re.fullmatch(r"\d\d/\d\d/\d\d\d\d", r["التاريخ"]) for r in rows))
 check("csv: all parties/items marked SAMPLE or internal owner",
-      all("SAMPLE" in r["party"] or r["entity"] == "check" for r in rows))
+      all("SAMPLE" in r["الطرف أو البند"] or r["نوع المستند"] in
+          ("مستند ناقص", "بند تسليم للمكتب") for r in rows))
 
 
 def vat(r):
-    return round(float(r["net_or_base"]) * float(r["rate"]) / 100, 2)
+    return round(float(r["الصافي أو الأساس"]) * float(r["النسبة %"]) / 100, 2)
 
 
-sales = [r for r in rows if r["entity"] == "sale"]
-purs = [r for r in rows if r["entity"] == "purchase"]
-whts = [r for r in rows if r["entity"] == "withholding"]
+sales = [r for r in rows if r["نوع المستند"] == "فاتورة مبيعات"]
+purs = [r for r in rows if r["نوع المستند"] == "فاتورة مشتريات"]
+whts = [r for r in rows if r["نوع المستند"] == "إيصال خصم"]
+check("csv: counts 10/8/6", (len(sales), len(purs), len(whts)) == (10, 8, 6))
 check("csv: output VAT matches expected",
       approx(sum(vat(r) for r in sales), EXPECTED["outputVat"]))
 check("csv: deductible input VAT matches expected",
-      approx(sum(vat(r) for r in purs if r["extra"] == "yes"),
+      approx(sum(vat(r) for r in purs
+                 if r["تفاصيل إضافية"] == "نعم"),
              EXPECTED["inputVatDeductible"]))
 check("csv: withholding total matches expected",
       approx(sum(vat(r) for r in whts), EXPECTED["whtTotal"]))
 check("csv: all six e-invoice statuses present",
-      {r["status"] for r in sales} ==
-      {"draft", "ready", "uploaded", "accepted", "rejected", "fix"})
+      {r["الحالة"] for r in sales} ==
+      {"مسودة", "جاهزة للرفع", "مرفوعة", "مقبولة", "مرفوضة", "تحتاج إلى إصلاح"})
 
 # ------------------------------------------------------------- JS pure logic
 node = shutil.which("node")
@@ -185,12 +191,22 @@ const trend = monthlyTrend(sampleSt);
 const gaps = sequenceGaps([{ref:'INV-1'},{ref:'INV-2'},{ref:'INV-4'}]);
 const tmpl = checklistTemplate(sampleSt.checks,'2026-02-06');
 const v2backup = restoreBackup({app:'vat-eta-preparation-tracker',version:2,state:{version:2,mode:'real',period:{company:'x',month:'2026-01'},sales:[],purchases:[],withholding:[],checks:[]}},SEED);
+const xlRows = rowsFromSpreadsheetML(xml);
+const xlPrev = importPreview(emptySt, xlRows, 'auto');
+const xlState = emptyState('2026-01-31');
+xlPrev.accepted.forEach(function(x){ xlState[x.entity==='sale'?'sales':x.entity==='purchase'?'purchases':x.entity==='withholding'?'withholding':x.entity==='check'?'checks':'adjustments'].push(x.row); });
+const xlSum = summarize(xlState);
+const dateFmts = [fmtDate('2026-01-03'), fmtMonth('2026-01'),
+  excelDateToISO('03/01/2026'), excelDateToISO('2026-01-03'),
+  excelDateToISO('46025'), excelDateToISO('٠٣/٠١/٢٠٢٦')];
+const xmlTypes = [xml.includes('ss:Type="DateTime"'), xml.includes('dd/mm/yyyy'),
+  xml.includes('ss:Type="Number"'), xml.includes('بيانات للاستيراد')];
 const impAdj = importPreview(emptySt,[['entity','date','ref','party','net_or_base','status','extra','notes'],['adjustment','2026-02-01','ADJ-9','تسوية اختبار','-500','output','اعتماد','سبب موثق']],'auto');
 console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emptySt, sampleMode:sampleSt.mode,
  migratedMode:migrated.mode, credit, impAccepted:imp.accepted.length, impRejected:imp.rejected,
  impArAccepted:impAr.accepted.length, lockedRejected:lockedImp.rejected.length,
  backupMode:backupRt.mode, backupBad, dl, dlLate, sheetNames:sheets.map(x=>x.name),
- xmlHasSheets:xml.includes('مبيعات ودورة الفاتورة')&&xml.includes('خصم وتحصيل منفصل')&&xml.includes('تسويات فترة')&&xml.includes('بوابة ومطابقة'), valErr, gateSample, gateReady, gl, rates, trend, gaps, tmplCount:tmpl.length, v2backupVersion:v2backup.version, v2adj:v2backup.adjustments.length, impAdjAccepted:impAdj.accepted.length}));
+ xmlHasSheets:xml.includes('مبيعات ودورة الفاتورة')&&xml.includes('خصم وتحصيل منفصل')&&xml.includes('تسويات فترة')&&xml.includes('فحص الجاهزية والمطابقة'), valErr, gateSample, gateReady, gl, rates, trend, gaps, tmplCount:tmpl.length, v2backupVersion:v2backup.version, v2adj:v2backup.adjustments.length, impAdjAccepted:impAdj.accepted.length, xlAccepted:xlPrev.accepted.length, xlRejected:xlPrev.rejected.length, xlSum, dateFmts, xmlTypes}));
 `);
 """
     out = subprocess.run([node, "-e", script,
@@ -217,6 +233,20 @@ console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emp
         check("js: 13 zero checks all zero",
               len(res["z"]) == 13 and all(abs(c["diff"]) < 0.005 for c in res["z"]),
               json.dumps(res["z"], ensure_ascii=False))
+        check("js: dates DD/MM/YYYY + import accepts DD/MM, ISO, serial, arabic digits",
+              res["dateFmts"] == ["03/01/2026", "01/2026", "2026-01-03",
+                                  "2026-01-03", "2026-01-03", "2026-01-03"],
+              str(res["dateFmts"]))
+        check("js: Excel export real date/number cells + import sheet",
+              all(res["xmlTypes"]), str(res["xmlTypes"]))
+        check("js: own Excel export re-imports 38, totals preserved",
+              res["xlAccepted"] == 38 and res["xlRejected"] == 0
+              and approx(res["xlSum"]["netPosition"], EXPECTED["netPosition"])
+              and approx(res["xlSum"]["adjustedOutput"], EXPECTED["adjustedOutput"])
+              and approx(res["xlSum"]["adjustedInput"], EXPECTED["adjustedInput"])
+              and approx(res["xlSum"]["whtByUs"], EXPECTED["whtByUs"])
+              and approx(res["xlSum"]["whtFromUs"], EXPECTED["whtFromUs"]),
+              str(res["xlSum"]))
         check("js: CSV round-trip preserves KPIs",
               approx(res["rt"]["netPosition"], EXPECTED["netPosition"])
               and res["rt"]["salesCount"] == 10 and res["rt"]["checksCount"] == 12)
@@ -245,12 +275,12 @@ console.log(JSON.stringify({s, z, rt, fromCsv, fAcc, fSearch, empty, refund, emp
         check("js v2: locked month import rejected",
               res["lockedRejected"] >= 3)
         check("js v2: JSON backup round-trip + foreign backup rejected",
-              res["backupMode"] == "sample" and "تطبيق اخر" in res["backupBad"])
+              res["backupMode"] == "sample" and "تطبيق آخر" in res["backupBad"])
         check("js v2: internal deadline guidance, not official tax deadline",
               res["dl"]["daysLeft"] == 2 and "ليس موعدا ضريبيا رسميا" in res["dl"]["label"]
               and res["dlLate"]["daysLeft"] == -3)
         check("js v2: formatted Excel sheets local incl handoff/withholding separate",
-              len(res["sheetNames"]) == 9 and res["xmlHasSheets"])
+              len(res["sheetNames"]) == 10 and res["xmlHasSheets"])
         check("js v2: validation catches negative/rate/rejection reason",
               len(res["valErr"]) >= 3)
         check("js v3: gate blocked on SAMPLE with explicit blockers",
@@ -343,7 +373,7 @@ if soffice:
                   approx(summ["B15"].value, EXPECTED["netPosition"]),
                   f"got {summ['B15'].value}")
             check("libreoffice: position label prepared-for-review",
-                  "مجهز للمراجعة" in str(summ["B16"].value))
+                  "جاهز لمراجعة المكتب" in str(summ["B16"].value))
             dash = wb2["لوحة وفحوصات"]
             diffs = []
             for row in dash.iter_rows(min_col=1, max_col=3):

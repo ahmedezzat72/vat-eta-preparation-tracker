@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c3b2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية v3 — استخدام حقيقي</title>
-<meta name="description" content="أداة v3 للاستخدام الحقيقي لتجهيز بيانات ضريبة القيمة المضافة وحالة الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة قبل التسليم للمكتب الخارجي. ليست إقرارا ضريبيا ولا استشارة ضريبية.">
+<title>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية v4 — استخدام حقيقي</title>
+<meta name="description" content="أداة v4 للاستخدام الحقيقي لتجهيز بيانات ضريبة القيمة المضافة وحالة الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة قبل التسليم للمكتب الخارجي. ليست إقرارا ضريبيا ولا استشارة ضريبية.">
 <style>
 :root{
   --emerald:#0c3b2e; --emerald2:#11503e; --brass:#c9a227; --brass2:#e6c65c;
@@ -156,7 +156,7 @@ h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">أحمد عزت أحمد — محاسب · القاهرة وعن بعد <span class="badge">v3 للاستخدام الحقيقي — 29/12/2026</span></div>
+    <div class="eyebrow">أحمد عزت أحمد — محاسب · القاهرة وعن بعد <span class="badge">v4 للاستخدام الحقيقي — 31/12/2026</span></div>
     <h1>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية</h1>
     <p>أداة لتجهيز بيانات الفترة قبل تسليمها للمكتب الخارجي: فواتير المبيعات والمشتريات، ومتابعة حالة رفع كل فاتورة إلكترونية حتى القبول أو الإصلاح،
     وإيصالات الخصم والتحصيل، والمستندات الناقصة، وملف تسليم مرتب للمكتب الخارجي، مع فحوصات الفرق الصفري قبل التسليم. التواريخ بصيغة يوم/شهر/سنة.</p>
@@ -169,7 +169,7 @@ h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
   <div class="wrap">
     <a href="#dashboard">لوحة الفترة</a><a href="#sales">فواتير المبيعات</a>
     <a href="#purchases">فواتير المشتريات</a><a href="#withholding">إيصالات الخصم</a>
-    <a href="#adjustments">تسويات الفترة</a><a href="#gate">فحص الجاهزية قبل التسليم والمطابقة</a><a href="#checklist">المستندات والتسليم</a><a href="#handoff">ملف التسليم</a>
+    <a href="#adjustments">تسويات الفترة</a><a href="#analysis">تحليلات التجهيز v4</a><a href="#gate">فحص الجاهزية قبل التسليم والمطابقة</a><a href="#checklist">المستندات والتسليم</a><a href="#handoff">ملف التسليم</a>
     <a href="#checks">فحوصات الفرق الصفري</a><a href="#guide">دليل الاستخدام</a>
   </div>
 </nav>
@@ -224,6 +224,9 @@ h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
         <div class="field"><label for="p-gl-input">رصيد حساب ضريبة المدخلات في الدفاتر</label><input id="p-gl-input" type="number" step="0.01" inputmode="decimal" placeholder="اختياري للمطابقة"></div>
         <div class="field"><label for="p-gl-sales">صافي المبيعات في الدفاتر</label><input id="p-gl-sales" type="number" step="0.01" inputmode="decimal" placeholder="اختياري للمطابقة"></div>
         <div class="field" style="flex:2 1 260px"><label for="p-variance">تفسير فرق المطابقة إن وجد</label><input id="p-variance" type="text" placeholder="سبب الفرق ومرجعه إن وجد"></div>
+        <div class="field"><label for="p-taxable-supplies">مبيعات خاضعة لمذكرة توزيع المدخلات</label><input id="p-taxable-supplies" type="number" step="0.01" inputmode="decimal" placeholder="اختياري، الافتراضي صافي المبيعات"></div>
+        <div class="field"><label for="p-exempt-supplies">مبيعات غير خاضعة لمذكرة التوزيع</label><input id="p-exempt-supplies" type="number" step="0.01" inputmode="decimal" placeholder="اختياري"></div>
+        <div class="field"><label for="p-sla">مهلة تصعيد داخلية للرفض بالأيام</label><input id="p-sla" type="number" min="1" max="60" step="1" placeholder="3"></div>
         <button class="btn" id="btn-save-period" type="button">حفظ الإعدادات</button>
         <button class="btn ghost" id="btn-lock-month" type="button">قفل شهر الفترة</button>
         <button class="btn ghost" id="btn-unlock-month" type="button">فك القفل الموثق</button>
@@ -283,6 +286,22 @@ h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
     <div class="table-scroll"><table id="tbl-adjustments" aria-label="تسويات الفترة"></table></div>
   </section>
 
+  <section id="analysis">
+    <div class="sec-head"><h2>تحليلات التجهيز v4</h2>
+      <p>مذكرات مراجعة داخلية للمكتب الخارجي: توزيع ضريبة المدخلات، مطابقة الخصم وقائمة تجهيز ربعية، سلسلة الإشعارات الدائنة وأعمارها، تصعيد الرفض بمهلة داخلية، وشلال الرقم الجاهز. لا تغير الرقم الجاهز تلقائيا وليست تقديم إقرار أو استشارة ضريبية.</p></div>
+    <div class="grid2">
+      <div class="card"><h3>مذكرة توزيع ضريبة المدخلات</h3><div id="apportion-body"></div></div>
+      <div class="card"><h3>شلال الرقم الجاهز لمراجعة المكتب</h3><div id="waterfall-body"></div></div>
+    </div>
+    <div class="card" style="margin-top:12px"><h3>مطابقة الخصم مقابل فواتير الطرف وقائمة التجهيز الربعية</h3>
+      <div id="wht-cross-body"></div>
+      <div class="table-scroll"><table id="tbl-wht-quarter" aria-label="قائمة تجهيز الخصم الربعية"></table></div></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="card"><h3>سلسلة الإشعارات الدائنة وأعمارها</h3><div id="credit-body"></div></div>
+      <div class="card"><h3>تصعيد الرفض والإصلاح بمهلة داخلية</h3><div id="escalation-body"></div></div>
+    </div>
+  </section>
+
   <section id="gate">
     <div class="sec-head"><h2>فحص الجاهزية قبل التسليم والمطابقة والتحليل</h2>
       <p>نتيجة واضحة قبل التسليم: جاهز أو غير جاهز، مع أسباب المنع. المطابقة مع أرصدة الدفاتر التي تدخلها، والتحليل حسب النسبة والشهر وأرقام مستندات مفقودة في التسلسل.</p></div>
@@ -334,6 +353,7 @@ h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
       <li><b>تسويات الفترة:</b> سجل تصحيحات الفترة السابقة كمبلغ بإشارة موجبة أو سالبة على المخرجات أو المدخلات مع سبب واعتماد، بدل تعديل فاتورة مقبولة من دون تنبيه. التسوية تدخل الرقم الجاهز لمراجعة المكتب وتظهر منفصلة في ملف التسليم.</li>
       <li><b>فحص الجاهزية قبل التسليم والمطابقة:</b> أدخل أرصدة حسابات ضريبة المخرجات والمدخلات وصافي المبيعات من دفاترك، واكتب تفسير فرق المطابقة إن وجد. فحص الجاهزية يمنع اعتبار ملف التسليم جاهزا عند وجود فاتورة مرفوضة أو تحتاج إلى إصلاح أو مسودة أو جاهزة للرفع ولم ترفع أو مستند ناقص أو ضريبة مدخلات محسوبة ومستندها غير مستلم أو مقبولة من غير مرجع رفع أو فرق مطابقة بلا تفسير.</li>
       <li><b>التحليل:</b> راجع المبيعات والمشتريات حسب النسبة المسجلة، والاتجاه الشهري، وأرقام مفقودة في تسلسل أرقام الفواتير. نسبة صفر تعرض كما سجلتها فقط، ومعالجتها يؤكدها المكتب.</li>
+      <li><b>تحليلات v4:</b> صنف كل فاتورة مشتريات مباشرا خاضعا أو مباشرا غير خاضع أو مشتركا، وراجع مذكرة التوزيع مقابل المحسوب المدخل من دون تغيير الرقم الجاهز تلقائيا. طابق كل إيصال خصم مع فواتير نفس الطرف وراجع القائمة الربعية تجهيزا فقط. اربط كل إشعار دائن بمرجع فاتورته الأصلية وراجع التجاوز واختلاف النسبة والأعمار. تابع قائمة التصعيد بالمهلة الداخلية والمسؤول، وشلال الرقم ومقارنة الشهور. كلها مذكرات مراجعة للمكتب، والقرار النهائي له.</li>
       <li><b>القفل والنسخ:</b> اقفل الشهر بعد اعتماد ملف التسليم فيمنع الإضافة والتعديل والحذف والاستيراد داخله، وفك القفل موثق بسجل نشاط. احفظ نسخة احتياطية JSON قبل المسح أو تغيير الجهاز.</li>
     </ol></div>
   </section>
@@ -343,7 +363,7 @@ h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
   <div class="wrap">
     <p><b>أحمد عزت أحمد</b> — محاسب، القاهرة وعن بعد. نظام صممه محاسب كتطبيق ويب تفاعلي ببيانات SAMPLE خيالية،
     وبني بمساعدة الذكاء الاصطناعي. تجهيز بيانات فقط: لا تقديم إقرارات ولا استشارة ضريبية.</p>
-    <p>الملف المرافق: <b>vat-eta-preparation-tracker.xlsx</b> (11 ورقة عربية، الرئيسية أولا والدليل أخيرا، الأصفر = إدخال، الأزرق = معادلة) — v3.</p>
+    <p>الملف المرافق: <b>vat-eta-preparation-tracker.xlsx</b> (13 ورقة بأسماء إنجليزية، Home أولا وGuide أخيرا، الأصفر = إدخال، الأزرق = معادلة) — v4.</p>
   </div>
 </footer>
 
@@ -375,6 +395,7 @@ var CAT_LABEL={missing:'مستند ناقص',handoff:'بند تسليم للمك
 var WHT_EXTRA_LABEL={'goods:by-us':'سلع — خصمناه من المورد','services:by-us':'خدمات — خصمناه من المورد','other:by-us':'أخرى — خصمناه من المورد','goods:from-us':'سلع — خصمه العملاء منا','services:from-us':'خدمات — خصمه العملاء منا','other:from-us':'أخرى — خصمه العملاء منا'};
 var PRIORITY_LABEL={high:'عالية',normal:'عادية',low:'منخفضة'};
 var REJECT_CAT_LABEL={'tax-id':'رقم ضريبي','item-code':'كود صنف',totals:'إجماليات',signature:'توقيع أو شهادة','buyer-data':'بيانات عميل',other:'أخرى'};
+var ATTR_LABEL={taxable:'مباشر مرتبط بمبيعات خاضعة',exempt:'مباشر مرتبط بمبيعات غير خاضعة',residual:'مشترك يحتاج توزيع'};
 var CODE_LABEL={ready:'كود الصنف جاهز',missing:'كود الصنف ناقص',unknown:'كود الصنف غير معروف'};
 function statusLabel(entity,status){
   if(entity==='sale')return SALE_LABEL[status]||status;
@@ -455,7 +476,11 @@ function zeroChecks(st){
     {label:'قائمة المستندات: مجموع الحالات − عدد البنود',diff:checkSum-s.checksCount},
     {label:'تسويات: الكل − (مخرجات + مدخلات)',diff:r2(sumBy(st.adjustments||[],function(a){return Number(a.net)||0;})-s.outputAdjustment-s.inputAdjustment)},
     {label:'تحليل النسب: مخرجات النسب − مخرجات الفواتير',diff:r2(rateBreakdown(st).reduce(function(a,r){return a+r.outputVat;},0)-s.outputVat)},
-    {label:'الاتجاه الشهري: مجموع الشهور − الرقم الجاهز لمراجعة المكتب',diff:r2(monthlyTrend(st).reduce(function(a,r){return a+r.netPosition;},0)-s.netPosition)}
+    {label:'الاتجاه الشهري: مجموع الشهور − الرقم الجاهز لمراجعة المكتب',diff:r2(monthlyTrend(st).reduce(function(a,r){return a+r.netPosition;},0)-s.netPosition)},
+    {label:'توزيع مدخلات: قابل للاسترداد مذكرة + غير قابل − كل المدخلات',diff:r2(inputApportionment(st).recoverable+inputApportionment(st).nonRecoverable-s.inputVatAll)},
+    {label:'خصم ربعي: مجموع القائمة الربعية − إجمالي الخصم',diff:r2(withholdingCrossCheck(st).quarters.reduce(function(a,q){return a+q.withheld;},0)-s.whtTotal)},
+    {label:'إشعارات دائنة: ضريبة السلسلة − ضريبة الإشعارات',diff:r2(creditChain(st).creditVat-s.creditVat)},
+    {label:'شلال: آخر خطوة تراكمية − الرقم الجاهز لمراجعة المكتب',diff:r2((waterfall(st).length?waterfall(st)[waterfall(st).length-1].cumulative:0)-s.netPosition)}
   ];
 }
 function rateBreakdown(st){
@@ -471,7 +496,7 @@ function monthlyTrend(st){
   (st.sales||[]).forEach(function(r){var x=row(r.date);if(!x)return;x.salesNet=r2(x.salesNet+signedNet(r));x.outputVat=r2(x.outputVat+signedVat(r));x.salesCount++;});
   (st.purchases||[]).forEach(function(r){var x=row(r.date);if(!x)return;if(r.extra==='yes')x.inputVatDeductible=r2(x.inputVatDeductible+vatOf(r));x.purchasesCount++;});
   (st.adjustments||[]).forEach(function(r){var x=row(r.date);if(!x)return;if(r.status==='output')x.outputAdjustment=r2(x.outputAdjustment+(Number(r.net)||0));else if(r.status==='input')x.inputAdjustment=r2(x.inputAdjustment+(Number(r.net)||0));});
-  return Object.keys(map).sort().map(function(k){var x=map[k];x.netPosition=r2((x.outputVat+x.outputAdjustment)-(x.inputVatDeductible+x.inputAdjustment));return x;});
+  var prev=null;return Object.keys(map).sort().map(function(k){var x=map[k];x.netPosition=r2((x.outputVat+x.outputAdjustment)-(x.inputVatDeductible+x.inputAdjustment));x.changePct=(prev===null||prev===0)?null:r2((x.netPosition-prev)/Math.abs(prev)*100);prev=x.netPosition;return x;});
 }
 function sequenceGaps(rows){
   var groups={};
@@ -504,8 +529,107 @@ function readinessGate(st,today){
   warn('أرقام مفقودة في تسلسل مبيعات أو مشتريات',sequenceGaps(st.sales).concat(sequenceGaps(st.purchases)).reduce(function(a,g){return a+g.missing.length;},0),'تأكد أن الرقم ملغي أو خارج الفترة أو ناقص فعلا');
   warn('إيصالات خصم غير مكتملة منفصلة',s.whtPending,'لا تدخل رقم القيمة المضافة لكنها جزء من ملف التسليم');
   warn('مشتريات مستلمة من غير مرجع مستند',(st.purchases||[]).filter(function(r){return r.status==='received'&&!String(r.docRef||'').trim();}).length,'سجل مرجع المستند الإلكتروني إن وجد');
+  warn('فرق مذكرة توزيع مدخلات عن المحسوب المدخل',Math.abs(inputApportionment(st).diff)>=0.005&&inputApportionment(st).residualVat>0?1:0,'مذكرة مراجعة فقط، القرار للمكتب ولا يغير الرقم تلقائيا');
+  warn('إشعارات دائنة بلا مرجع أصلي أو متجاوزة أو بنسبة مختلفة',creditChain(st,today).flagged,'اربط الإشعار بفاتورته الأصلية وراجع الحد والنسبة');
+  warn('إيصالات خصم بلا فاتورة مطابقة أو أساس أكبر من فواتير الطرف',withholdingCrossCheck(st,today).flagged,'راجع الطرف والرقم الضريبي والأساس قبل القائمة الربعية');
+  warn('بنود رفض أو إصلاح تجاوزت مهلة التصعيد الداخلية',etaEscalation(st,today).escalated,'صعد إلى مسؤول المتابعة، المهلة داخلية ليست رسمية');
   warn('كود صنف غير جاهز أو غير معروف قبل الرفع',(st.sales||[]).filter(function(r){return (r.status==='ready'||r.status==='draft')&&r.codeStatus&&r.codeStatus!=='ready';}).length,'راجع كود الصنف قبل الرفع');
   return {ready:blockers.length===0,blockers:blockers,warnings:warnings,blockerCount:blockers.reduce(function(a,b){return a+b.count;},0)};
+}
+
+function attributionOf(p){return ATTR_LABEL[p.attribution]?p.attribution:(p.extra==='yes'?'taxable':'exempt');}
+function ageBucket(days){if(days===null||days===undefined||isNaN(days))return 'غير معروف';if(days<=30)return '0-30 يوم';if(days<=60)return '31-60 يوم';if(days<=90)return '61-90 يوم';if(days<=180)return '91-180 يوم';return 'أكثر من 180 يوم';}
+function daysBetween(from,to){if(!validDate(from)||!validDate(to))return null;return Math.round((new Date(to+'T00:00:00Z')-new Date(from+'T00:00:00Z'))/86400000);}
+function inputApportionment(st){
+  var s=summarize(st),p=st.period||{};
+  var taxableSupplies=(p.taxableSupplies!==''&&p.taxableSupplies!==null&&p.taxableSupplies!==undefined&&isFinite(Number(p.taxableSupplies)))?r2(Number(p.taxableSupplies)):r2(Math.max(s.salesNet,0));
+  var exemptSupplies=(p.exemptSupplies!==''&&p.exemptSupplies!==null&&p.exemptSupplies!==undefined&&isFinite(Number(p.exemptSupplies)))?r2(Number(p.exemptSupplies)):0;
+  var totalSupplies=r2(taxableSupplies+exemptSupplies);
+  var ratioPct=totalSupplies>0?r2(taxableSupplies/totalSupplies*100):100;
+  function pot(k){return sumBy((st.purchases||[]).filter(function(x){return attributionOf(x)===k;}),vatOf);}
+  var directTaxable=pot('taxable'),directExempt=pot('exempt'),residualVat=pot('residual');
+  var recoverableResidual=r2(residualVat*ratioPct/100);
+  var recoverable=r2(directTaxable+recoverableResidual);
+  var nonRecoverable=r2(s.inputVatAll-recoverable);
+  return {taxableSupplies:taxableSupplies,exemptSupplies:exemptSupplies,totalSupplies:totalSupplies,ratioPct:ratioPct,
+    directTaxable:directTaxable,directExempt:directExempt,residualVat:residualVat,recoverableResidual:recoverableResidual,
+    recoverable:recoverable,nonRecoverable:nonRecoverable,enteredDeductible:s.inputVatDeductible,
+    diff:r2(recoverable-s.inputVatDeductible),
+    explicitCount:(st.purchases||[]).filter(function(x){return !!ATTR_LABEL[x.attribution];}).length};
+}
+function withholdingCrossCheck(st,today){
+  today=today||new Date().toISOString().slice(0,10);
+  var rows=(st.withholding||[]).map(function(w){
+    var dir=String(w.extra||'').split(':')[1];
+    var pool=dir==='from-us'?(st.sales||[]).filter(function(x){return x.status!=='cancelled'&&x.status!=='credit';}):(st.purchases||[]);
+    var matched=pool.filter(function(x){return normText(x.party)===normText(w.party)||(w.taxId&&x.taxId&&normText(x.taxId)===normText(w.taxId));});
+    var matchedNet=sumBy(matched,function(x){return Number(x.net)||0;});
+    var flags=[];
+    if(!matched.length)flags.push('لا فاتورة مطابقة للطرف');
+    if(matched.length&&(Number(w.net)||0)>matchedNet+0.005)flags.push('الأساس أكبر من صافي فواتير الطرف');
+    if(!String(w.taxId||'').trim())flags.push('رقم ضريبي ناقص');
+    var age=w.status==='issued'?null:daysBetween(w.date,today);
+    return {ref:w.ref,party:w.party,taxId:w.taxId||'',type:String(w.extra||'').split(':')[0],direction:dir,
+      base:r2(Number(w.net)||0),rate:Number(w.rate)||0,withheld:vatOf(w),status:w.status,
+      matchedCount:matched.length,matchedNet:matchedNet,flags:flags,ageDays:age,bucket:age===null?'':ageBucket(age)};
+  });
+  var qmap={};
+  rows.forEach(function(r){var m=String((st.withholding||[]).filter(function(w){return w.ref===r.ref;})[0].date||'').match(/^(\d{4})-(\d{2})/);
+    var q=m?m[1]+'-Q'+(Math.floor((Number(m[2])-1)/3)+1):'غير مؤرخ';
+    var k=[q,r.direction,r.type,r.party,r.taxId].join('|');
+    if(!qmap[k])qmap[k]={quarter:q,direction:r.direction,type:r.type,party:r.party,taxId:r.taxId,base:0,withheld:0,count:0};
+    qmap[k].base=r2(qmap[k].base+r.base);qmap[k].withheld=r2(qmap[k].withheld+r.withheld);qmap[k].count++;});
+  var quarters=Object.keys(qmap).sort().map(function(k){return qmap[k];});
+  return {rows:rows,quarters:quarters,flagged:rows.filter(function(r){return r.flags.length;}).length,
+    unmatched:rows.filter(function(r){return !r.matchedCount;}).length,
+    pendingAging:rows.filter(function(r){return r.ageDays!==null;})};
+}
+function creditChain(st,today){
+  today=today||new Date().toISOString().slice(0,10);
+  var originals={};
+  (st.sales||[]).forEach(function(r){if(r.status!=='credit'&&r.status!=='cancelled')originals[normText(r.ref)]=r;});
+  var byOriginal={},flagged=0;
+  var credits=(st.sales||[]).filter(function(r){return r.status==='credit';}).map(function(r){
+    var orig=r.linkedRef?originals[normText(r.linkedRef)]:null;
+    var flags=[];
+    if(!r.linkedRef)flags.push('بلا مرجع فاتورة أصلية');
+    else if(!orig)flags.push('الفاتورة الأصلية غير موجودة');
+    if(orig&&Number(r.rate)!==Number(orig.rate))flags.push('نسبة مختلفة عن الأصل');
+    if(orig&&normText(r.party)!==normText(orig.party))flags.push('طرف مختلف عن الأصل');
+    if(flags.length)flagged++;
+    var age=daysBetween(r.date,today);
+    if(orig){var k=orig.ref;if(!byOriginal[k])byOriginal[k]={ref:orig.ref,party:orig.party,originalNet:r2(Number(orig.net)||0),originalVat:vatOf(orig),creditNet:0,creditVat:0,count:0};
+      byOriginal[k].creditNet=r2(byOriginal[k].creditNet+Math.abs(Number(r.net)||0));
+      byOriginal[k].creditVat=r2(byOriginal[k].creditVat+vatOf(r));byOriginal[k].count++;}
+    return {ref:r.ref,party:r.party,date:r.date,linkedRef:r.linkedRef||'',net:r2(Math.abs(Number(r.net)||0)),vat:vatOf(r),rate:Number(r.rate)||0,flags:flags,ageDays:age,bucket:ageBucket(age)};
+  });
+  var chains=Object.keys(byOriginal).sort().map(function(k){var x=byOriginal[k];
+    x.remainingNet=r2(x.originalNet-x.creditNet);x.overCredit=x.creditNet>x.originalNet+0.005;return x;});
+  flagged+=chains.filter(function(x){return x.overCredit;}).length;
+  return {credits:credits,chains:chains,flagged:flagged,
+    creditVat:sumBy(credits,function(c){return c.vat;}),
+    overCount:chains.filter(function(x){return x.overCredit;}).length};
+}
+function etaEscalation(st,today){
+  today=today||new Date().toISOString().slice(0,10);
+  var sla=Math.max(1,Number((st.period||{}).slaDays)||3);
+  var queue=(st.sales||[]).filter(function(r){return ['rejected','fix','uploaded','ready','draft'].indexOf(r.status)>=0;}).map(function(r){
+    var since=r.decisionDate||r.submittedDate||r.date;
+    var age=daysBetween(since,today);
+    var level=(age!==null&&age>sla*2)?'تصعيد':((age!==null&&age>sla)?'تجاوز المهلة الداخلية':'داخل المهلة');
+    return {ref:r.ref,party:r.party,status:r.status,since:since,ageDays:age,level:level,
+      owner:r.nextOwner||'غير محدد',category:r.rejectCategory||'',nextAction:r.nextAction||'',dueDate:r.dueDate||''};
+  }).sort(function(a,b){return (b.ageDays||0)-(a.ageDays||0);});
+  var owners={},cats={};
+  queue.forEach(function(q){owners[q.owner]=(owners[q.owner]||0)+1;if(q.category)cats[q.category]=(cats[q.category]||0)+1;});
+  return {slaDays:sla,queue:queue,escalated:queue.filter(function(q){return q.level==='تصعيد';}).length,
+    overdue:queue.filter(function(q){return q.level!=='داخل المهلة';}).length,owners:owners,categories:cats};
+}
+function waterfall(st){
+  var s=summarize(st),cum=0;
+  return [['ضريبة مخرجات الفواتير',s.outputVat],['تسويات المخرجات',s.outputAdjustment],
+    ['ضريبة المدخلات المحسوبة',r2(-s.inputVatDeductible)],['تسويات المدخلات',r2(-s.inputAdjustment)]]
+    .map(function(x){cum=r2(cum+x[1]);return {label:x[0],amount:x[1],cumulative:cum};});
 }
 function checklistTemplate(existing,today){
   var base=validDate(today)?today:new Date().toISOString().slice(0,10);
@@ -517,13 +641,13 @@ function csvCell(v){
   v=(v===null||v===undefined)?'':String(v);
   return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
 }
-var IMPORT_HEADERS=['نوع المستند','التاريخ','رقم المستند','الطرف أو البند','الرقم الضريبي','الصافي أو الأساس','النسبة %','الحالة','تفاصيل إضافية','ملاحظات','تاريخ الرفع','تاريخ القرار','سبب الرفض','الخطوة التالية','موعد المتابعة','الأولوية','مرجع مرتبط','مرجع المستند الإلكتروني','تصنيف سبب الرفض','مسؤول المتابعة','حالة كود الصنف','سبب عدم دخول ضريبة المدخلات'];
+var IMPORT_HEADERS=['نوع المستند','التاريخ','رقم المستند','الطرف أو البند','الرقم الضريبي','الصافي أو الأساس','النسبة %','الحالة','تفاصيل إضافية','ملاحظات','تاريخ الرفع','تاريخ القرار','سبب الرفض','الخطوة التالية','موعد المتابعة','الأولوية','مرجع مرتبط','مرجع المستند الإلكتروني','تصنيف سبب الرفض','مسؤول المتابعة','حالة كود الصنف','سبب عدم دخول ضريبة المدخلات','توزيع ضريبة المدخلات'];
 function importRow(entity,r){
   return [entityLabel(entity,r.ref),fmtDate(r.date||''),r.ref==='missing'||r.ref==='handoff'?'':(r.ref||''),r.party||'',r.taxId||'',
     entity==='check'?'':(Number(r.net)||0),entity==='check'?'':(Number(r.rate)||0),statusLabel(entity,r.status),
     extraLabel(entity,r),r.notes||'',fmtDate(r.submittedDate||''),fmtDate(r.decisionDate||''),r.rejectReason||'',
     r.nextAction||'',fmtDate(r.dueDate||''),PRIORITY_LABEL[r.priority]||r.priority||'',r.linkedRef||'',r.docRef||'',
-    REJECT_CAT_LABEL[r.rejectCategory]||r.rejectCategory||'',r.nextOwner||'',CODE_LABEL[r.codeStatus]||r.codeStatus||'',r.nonDedReason||''];
+    REJECT_CAT_LABEL[r.rejectCategory]||r.rejectCategory||'',r.nextOwner||'',CODE_LABEL[r.codeStatus]||r.codeStatus||'',r.nonDedReason||'',ATTR_LABEL[r.attribution]||r.attribution||''];
 }
 function stateToCSV(st){
   var lines=[IMPORT_HEADERS.map(csvCell).join(',')];
@@ -618,8 +742,8 @@ function excelDateToISO(v){
     if(n>20000&&n<80000)return new Date(Date.UTC(1899,11,30)+Math.round(n)*86400000).toISOString().slice(0,10);}
   return s;
 }
-function emptyState(today){var m=String(today||new Date().toISOString().slice(0,10)).slice(0,7);return {version:3,mode:'empty',lockedMonths:[],auditLog:[],period:{company:'',month:m,deadline:'',reminderDays:5,preparedBy:'',receivedBy:'',glOutput:'',glInput:'',glSales:'',varianceNote:''},sales:[],purchases:[],withholding:[],checks:[],adjustments:[]};}
-function sampleState(seed){var s=emptyState('2026-01-31');s.mode='sample';s.period={company:'شركة المثال SAMPLE',month:'2026-01',deadline:'2026-02-06',reminderDays:5,preparedBy:'المحاسب SAMPLE',receivedBy:'',glOutput:137989.07,glInput:39823.11,glSales:1012600.50,varianceNote:''};['sales','purchases','withholding','checks','adjustments'].forEach(function(k){s[k]=JSON.parse(JSON.stringify(seed[k]||[]));});return s;}
+function emptyState(today){var m=String(today||new Date().toISOString().slice(0,10)).slice(0,7);return {version:4,mode:'empty',lockedMonths:[],auditLog:[],period:{company:'',month:m,deadline:'',reminderDays:5,preparedBy:'',receivedBy:'',glOutput:'',glInput:'',glSales:'',varianceNote:'',taxableSupplies:'',exemptSupplies:'',slaDays:3},sales:[],purchases:[],withholding:[],checks:[],adjustments:[]};}
+function sampleState(seed){var s=emptyState('2026-01-31');s.mode='sample';s.period={company:'شركة المثال SAMPLE',month:'2026-01',deadline:'2026-02-06',reminderDays:5,preparedBy:'المحاسب SAMPLE',receivedBy:'',glOutput:137989.07,glInput:39823.11,glSales:1012600.50,varianceNote:'',taxableSupplies:900000,exemptSupplies:112600.50,slaDays:3};['sales','purchases','withholding','checks','adjustments'].forEach(function(k){s[k]=JSON.parse(JSON.stringify(seed[k]||[]));});return s;}
 function migrateState(s,seed){
   if(!s||typeof s!=='object')return null;
   if(!Array.isArray(s.sales)||!Array.isArray(s.purchases)||!Array.isArray(s.withholding)||!Array.isArray(s.checks))return null;
@@ -714,7 +838,8 @@ var IMPORT_ALIASES={
  rejectCategory:['rejection category','تصنيف سبب الرفض','تصنيف الرفض'],
  nextOwner:['owner','next owner','مسؤول المتابعة'],
  codeStatus:['item code status','حالة كود الصنف'],
- nonDedReason:['non deductible reason','سبب عدم دخول ضريبة المدخلات','سبب عدم الدخول']
+ nonDedReason:['non deductible reason','سبب عدم دخول ضريبة المدخلات','سبب عدم الدخول'],
+ attribution:['attribution','input vat attribution','توزيع ضريبة المدخلات','توزيع المدخلات']
 };
 function detectImportMapping(headers){
   var norm=headers.map(normText),mapping={},used={};
@@ -744,7 +869,7 @@ function importPreview(state,rows,forcedEntity){
       decisionDate:get('decisionDate')?excelDateToISO(get('decisionDate')):'',
       rejectReason:get('rejectReason'),nextAction:get('nextAction'),
       dueDate:get('dueDate')?excelDateToISO(get('dueDate')):'',
-      priority:get('priority'),linkedRef:get('linkedRef'),docRef:get('docRef'),rejectCategory:get('rejectCategory'),nextOwner:get('nextOwner'),codeStatus:get('codeStatus'),nonDedReason:get('nonDedReason')};
+      priority:get('priority'),linkedRef:get('linkedRef'),docRef:get('docRef'),rejectCategory:get('rejectCategory'),nextOwner:get('nextOwner'),codeStatus:get('codeStatus'),nonDedReason:get('nonDedReason'),attribution:get('attribution')};
     if(entity==='sale'&&!data.extra&&data.docRef)data.extra=data.docRef;
     if(entity==='check'){data.ref=/تسليم|handoff/.test(normText(get('entity')+' '+get('ref')))?'handoff':'missing';
       if(mapping.extra>=0&&get('extra')&&!/تسليم|مستند/.test(normText(get('extra'))))data.extra=get('extra');else data.extra='المحاسب';
@@ -759,6 +884,8 @@ function importPreview(state,rows,forcedEntity){
     data.priority={عالية:'high',عادية:'normal',منخفضة:'low',high:'high',normal:'normal',low:'low'}[String(data.priority||'').trim()]||data.priority||'normal';
     Object.keys(REJECT_CAT_LABEL).forEach(function(k){if(normText(REJECT_CAT_LABEL[k])===normText(data.rejectCategory))data.rejectCategory=k;});
     Object.keys(CODE_LABEL).forEach(function(k){if(normText(CODE_LABEL[k])===normText(data.codeStatus))data.codeStatus=k;});
+    Object.keys(ATTR_LABEL).forEach(function(k){if(normText(ATTR_LABEL[k])===normText(data.attribution))data.attribution=k;});
+    if(data.attribution&&!ATTR_LABEL[data.attribution])data.attribution='';
     if(data.rate!=null&&!isNaN(data.rate)&&data.rate>0&&data.rate<1&&/%|٪/.test(headers[mapping.rate]||''))data.rate=r2(data.rate*100);
     if(entity==='adjustment'&&(data.rate==null||isNaN(data.rate)))data.rate=0;
     if(entity!=='check'&&(data.net==null||isNaN(data.net)))errors.push('الصافي أو الأساس غير صحيح: «'+get('net')+'». اكتب رقما فقط');
@@ -788,7 +915,7 @@ function overdueChecks(state,today){
   today=today||new Date().toISOString().slice(0,10);
   return (state.checks||[]).filter(function(c){return c.status!=='done'&&c.status!=='na'&&validDate(c.date)&&c.date<today;});
 }
-function makeBackup(state){return {app:'vat-eta-preparation-tracker',version:3,exportedAt:new Date().toISOString(),state:state};}
+function makeBackup(state){return {app:'vat-eta-preparation-tracker',version:4,exportedAt:new Date().toISOString(),state:state};}
 function restoreBackup(obj,seed){
   if(!obj||typeof obj!=='object')throw new Error('ملف نسخة غير صالح');
   if(obj.app&&obj.app!=='vat-eta-preparation-tracker')throw new Error('ملف نسخة من تطبيق آخر');
@@ -845,6 +972,19 @@ function exportSheets(state){
       .concat(rateBreakdown(state).map(function(r){return [r.rate,r.salesNet,r.outputVat,r.purchasesNet,r.inputVatDeductible,r.inputVatNonDeductible];}))
       .concat([['الشهر (شهر/سنة)','صافي مبيعات','مخرجات','مدخلات محسوبة','تسويات مخرجات','تسويات مدخلات','الرقم الجاهز لمراجعة المكتب']])
       .concat(monthlyTrend(state).map(function(r){return [fmtMonth(r.month),r.salesNet,r.outputVat,r.inputVatDeductible,r.outputAdjustment,r.inputAdjustment,r.netPosition];}))},
+    {name:'تحليلات v4',rows:[['البند','القيمة','التفصيل']]
+      .concat((function(){var a=inputApportionment(state);return [
+        ['مذكرة توزيع: مبيعات خاضعة',a.taxableSupplies,'يدخلها المستخدم أو صافي المبيعات'],
+        ['مذكرة توزيع: مبيعات غير خاضعة',a.exemptSupplies,''],
+        ['مذكرة توزيع: نسبة الاسترداد %',a.ratioPct,'مذكرة مراجعة فقط'],
+        ['مدخلات مباشرة خاضعة',a.directTaxable,''],['مدخلات مباشرة غير خاضعة',a.directExempt,''],
+        ['مدخلات مشتركة',a.residualVat,''],['قابل للاسترداد من المشترك مذكرة',a.recoverableResidual,''],
+        ['قابل للاسترداد مذكرة',a.recoverable,'لا يغير الرقم الجاهز تلقائيا'],
+        ['فرق المذكرة عن المحسوب المدخل',a.diff,'قرار المكتب']];})())
+      .concat(withholdingCrossCheck(state).quarters.map(function(q){return ['قائمة خصم ربعية تجهيز: '+q.quarter+' '+q.party,q.withheld,'أساس '+q.base+' عدد '+q.count+' رقم ضريبي '+(q.taxId||'ناقص')];}))
+      .concat(creditChain(state).chains.map(function(c){return ['سلسلة إشعار دائن: '+c.ref,c.creditVat,'أصل صافي '+c.originalNet+' إشعارات صافي '+c.creditNet+' باقي '+c.remainingNet+(c.overCredit?' متجاوز':'')];}))
+      .concat(etaEscalation(state).queue.map(function(q){return ['تصعيد داخلي: '+q.ref,q.ageDays,'حالة '+q.status+' مستوى '+q.level+' مسؤول '+q.owner];}))
+      .concat(waterfall(state).map(function(w){return ['شلال: '+w.label,w.amount,'تراكمي '+w.cumulative];}))},
     {name:'فحوصات الفرق الصفري',rows:[['الفحص','الفرق (يجب أن يكون صفرا)']].concat(zeroChecks(state).map(function(c){return [c.label,c.diff];}))}
   ];
 }
@@ -936,14 +1076,14 @@ var SEED = {
     {id:'S10',date:'2026-01-27',ref:'INV-1010',party:'شركة الريان للخدمات SAMPLE',taxId:'100-200-304',net:97500,rate:13,status:'accepted',extra:'ETA-SAMPLE-0010',notes:'نسبة مختلفة كافتراض قابل للتعديل'}
   ],
   purchases:[
-    {id:'P1',date:'2026-01-04',ref:'PUR-501',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:78000,rate:14,status:'received',extra:'yes',notes:'فاتورة إلكترونية مستلمة'},
-    {id:'P2',date:'2026-01-07',ref:'PUR-502',party:'شركة التغليف SAMPLE',taxId:'200-300-402',net:23400,rate:14,status:'received',extra:'yes',notes:''},
-    {id:'P3',date:'2026-01-10',ref:'PUR-503',party:'صيانة المعدات SAMPLE',taxId:'200-300-403',net:18500,rate:14,status:'received',extra:'yes',notes:'خدمة صيانة'},
-    {id:'P4',date:'2026-01-13',ref:'PUR-504',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:91500,rate:14,status:'received',extra:'yes',notes:''},
-    {id:'P5',date:'2026-01-16',ref:'PUR-505',party:'إيجار مخزن SAMPLE',taxId:'200-300-405',net:30000,rate:0,status:'received',extra:'no',nonDedReason:'بدون ضريبة قيمة مضافة في المثال SAMPLE',notes:'بدون ضريبة قيمة مضافة في المثال'},
-    {id:'P6',date:'2026-01-19',ref:'PUR-506',party:'أدوات مكتبية SAMPLE',taxId:'200-300-406',net:7250.75,rate:14,status:'copy',extra:'yes',docRef:'',dueDate:'2026-02-02',notes:'صورة فقط - طلب الاصل الإلكتروني'},
-    {id:'P7',date:'2026-01-23',ref:'PUR-507',party:'شركة النقل SAMPLE',taxId:'200-300-407',net:14200,rate:14,status:'missing',extra:'no',nonDedReason:'مستند غير مستلم SAMPLE',docRef:'',dueDate:'2026-02-02',notes:'فاتورة إلكترونية غير مستلمة بعد'},
-    {id:'P8',date:'2026-01-26',ref:'PUR-508',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:55800,rate:14,status:'received',extra:'yes',notes:''}
+    {id:'P1',date:'2026-01-04',ref:'PUR-501',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:78000,rate:14,status:'received',extra:'yes',attribution:'taxable',notes:'فاتورة إلكترونية مستلمة'},
+    {id:'P2',date:'2026-01-07',ref:'PUR-502',party:'شركة التغليف SAMPLE',taxId:'200-300-402',net:23400,rate:14,status:'received',extra:'yes',attribution:'taxable',notes:''},
+    {id:'P3',date:'2026-01-10',ref:'PUR-503',party:'صيانة المعدات SAMPLE',taxId:'200-300-403',net:18500,rate:14,status:'received',extra:'yes',attribution:'residual',notes:'خدمة صيانة'},
+    {id:'P4',date:'2026-01-13',ref:'PUR-504',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:91500,rate:14,status:'received',extra:'yes',attribution:'taxable',notes:''},
+    {id:'P5',date:'2026-01-16',ref:'PUR-505',party:'إيجار مخزن SAMPLE',taxId:'200-300-405',net:30000,rate:0,status:'received',extra:'no',nonDedReason:'بدون ضريبة قيمة مضافة في المثال SAMPLE',attribution:'exempt',notes:'بدون ضريبة قيمة مضافة في المثال'},
+    {id:'P6',date:'2026-01-19',ref:'PUR-506',party:'أدوات مكتبية SAMPLE',taxId:'200-300-406',net:7250.75,rate:14,status:'copy',extra:'yes',docRef:'',dueDate:'2026-02-02',attribution:'residual',notes:'صورة فقط - طلب الاصل الإلكتروني'},
+    {id:'P7',date:'2026-01-23',ref:'PUR-507',party:'شركة النقل SAMPLE',taxId:'200-300-407',net:14200,rate:14,status:'missing',extra:'no',nonDedReason:'مستند غير مستلم SAMPLE',docRef:'',dueDate:'2026-02-02',attribution:'exempt',notes:'فاتورة إلكترونية غير مستلمة بعد'},
+    {id:'P8',date:'2026-01-26',ref:'PUR-508',party:'مورد الأغذية SAMPLE',taxId:'200-300-401',net:55800,rate:14,status:'received',extra:'yes',attribution:'taxable',notes:''}
   ],
   withholding:[
     {id:'W1',date:'2026-01-10',ref:'WHT-01',party:'صيانة المعدات SAMPLE',taxId:'200-300-403',net:18500,rate:5,status:'issued',extra:'services:by-us',notes:'إيصال خصم صادر للمورد'},
@@ -1031,8 +1171,8 @@ function render(){
   $('deadline-info').textContent=dl.label;
   $('locked-info').textContent=state.lockedMonths.length
     ?'شهور مقفلة: '+state.lockedMonths.map(fmtMonth).join('، '):'لا شهور مقفلة حاليا.';
-  ['company','month','deadline','reminder','prepared','received','gl-output','gl-input','gl-sales','variance'].forEach(function(k){
-    var map={company:'company',month:'month',deadline:'deadline',reminder:'reminderDays',prepared:'preparedBy',received:'receivedBy','gl-output':'glOutput','gl-input':'glInput','gl-sales':'glSales',variance:'varianceNote'};
+  ['company','month','deadline','reminder','prepared','received','gl-output','gl-input','gl-sales','variance','taxable-supplies','exempt-supplies','sla'].forEach(function(k){
+    var map={company:'company',month:'month',deadline:'deadline',reminder:'reminderDays',prepared:'preparedBy',received:'receivedBy','gl-output':'glOutput','gl-input':'glInput','gl-sales':'glSales',variance:'varianceNote','taxable-supplies':'taxableSupplies','exempt-supplies':'exemptSupplies',sla:'slaDays'};
     var el=$('p-'+k);if(el&&document.activeElement!==el)el.value=state.period[map[k]]||'';
   });
   var f=currentFilter(),s=summarize(f);
@@ -1091,7 +1231,7 @@ function render(){
   if(!attn.length)attn.push({cls:'good',text:'لا توجد بنود تحتاج متابعة في العرض الحالي — راجع فحوصات الفرق الصفري ثم سلم ملف التسليم للمكتب.'});
   $('attention').innerHTML=attn.map(function(a){
     return '<li class="'+a.cls+'">'+esc(a.text)+'</li>';}).join('');
-  renderSales(f,s);renderPurchases(f,s);renderWithholding(f,s);renderChecks(f);renderAdjustments(f,s);renderGate(f);
+  renderSales(f,s);renderPurchases(f,s);renderWithholding(f,s);renderChecks(f);renderAdjustments(f,s);renderGate(f);renderAnalysis(f);
   renderHandoff(s);renderZero(f);
 }
 function tableHead(cols){
@@ -1124,7 +1264,7 @@ function renderPurchases(f,s){
       (r.taxId?'<br><small>'+esc(r.taxId)+'</small>':'')+'</td><td class="num">'+fmt(r.net)+
       '</td><td class="num">'+fmt(r.rate)+'%</td><td class="num">'+fmt(vatOf(r))+
       '</td><td class="num">'+fmt(grossOf(r))+'</td><td>'+pill(r.extra==='yes'?'نعم':'لا',r.extra==='yes'?'good':'muted')+
-      '</td><td>'+pill(DOC_LABEL[r.status]||r.status,DOC_CLASS[r.status])+'</td><td>'+esc([r.docRef?'مرجع '+r.docRef:'',r.nonDedReason,r.notes].filter(Boolean).join(' — '))+
+      '</td><td>'+pill(DOC_LABEL[r.status]||r.status,DOC_CLASS[r.status])+'</td><td>'+esc([ATTR_LABEL[attributionOf(r)],r.docRef?'مرجع '+r.docRef:'',r.nonDedReason,r.notes].filter(Boolean).join(' — '))+
       '</td><td>'+actions('purchase',r.id)+'</td></tr>';
   }).join('')+'</tbody><tfoot><tr><td colspan="3">الإجمالي ('+s.purchasesCount+' فاتورة)</td><td class="num">'+
     fmt(s.purchasesNet)+'</td><td></td><td class="num">'+fmt(s.inputVatAll)+'</td><td class="num">'+
@@ -1182,8 +1322,40 @@ function renderGate(f){
   $('tbl-rates').innerHTML=tableHead([['النسبة %',1],['صافي مبيعات',1],['مخرجات',1],['عدد مبيعات',1],['صافي مشتريات',1],['مدخلات محسوبة',1],['مدخلات غير محسوبة',1],['عدد مشتريات',1]])
     +(rates.length?'<tbody>'+rates.map(function(r){return '<tr><td class="num">'+fmt(r.rate)+'%</td><td class="num">'+fmt(r.salesNet)+'</td><td class="num">'+fmt(r.outputVat)+'</td><td class="num">'+r.salesCount+'</td><td class="num">'+fmt(r.purchasesNet)+'</td><td class="num">'+fmt(r.inputVatDeductible)+'</td><td class="num">'+fmt(r.inputVatNonDeductible)+'</td><td class="num">'+r.purchasesCount+'</td></tr>';}).join('')+'</tbody>':emptyRow(8));
   var trend=monthlyTrend(state);
-  $('tbl-trend').innerHTML=tableHead([['الشهر'],['صافي مبيعات',1],['مخرجات',1],['مدخلات محسوبة',1],['تسويات مخرجات',1],['تسويات مدخلات',1],['الرقم الجاهز لمراجعة المكتب',1]])
-    +(trend.length?'<tbody>'+trend.map(function(r){return '<tr><td>'+esc(r.month)+'</td><td class="num">'+fmt(r.salesNet)+'</td><td class="num">'+fmt(r.outputVat)+'</td><td class="num">'+fmt(r.inputVatDeductible)+'</td><td class="num">'+fmt(r.outputAdjustment)+'</td><td class="num">'+fmt(r.inputAdjustment)+'</td><td class="num">'+fmt(r.netPosition)+'</td></tr>';}).join('')+'</tbody>':emptyRow(7));
+  $('tbl-trend').innerHTML=tableHead([['الشهر'],['صافي مبيعات',1],['مخرجات',1],['مدخلات محسوبة',1],['تسويات مخرجات',1],['تسويات مدخلات',1],['الرقم الجاهز لمراجعة المكتب',1],['تغير عن الشهر السابق %',1]])
+    +(trend.length?'<tbody>'+trend.map(function(r){return '<tr><td>'+esc(r.month)+'</td><td class="num">'+fmt(r.salesNet)+'</td><td class="num">'+fmt(r.outputVat)+'</td><td class="num">'+fmt(r.inputVatDeductible)+'</td><td class="num">'+fmt(r.outputAdjustment)+'</td><td class="num">'+fmt(r.inputAdjustment)+'</td><td class="num">'+fmt(r.netPosition)+'</td><td class="num">'+(r.changePct===null?'—':fmt(r.changePct)+'%')+'</td></tr>';}).join('')+'</tbody>':emptyRow(8));
+}
+
+function renderAnalysis(f){
+  var st=Object.assign({},state,f);
+  var a=inputApportionment(st);
+  $('apportion-body').innerHTML='<div class="summary-list">'
+    +[['مبيعات خاضعة للمذكرة',fmt(a.taxableSupplies)+' ج'],['مبيعات غير خاضعة للمذكرة',fmt(a.exemptSupplies)+' ج'],
+      ['نسبة استرداد المشترك',fmt(a.ratioPct)+'%'],['مباشر خاضع',fmt(a.directTaxable)+' ج'],
+      ['مباشر غير خاضع',fmt(a.directExempt)+' ج'],['مشترك',fmt(a.residualVat)+' ج'],
+      ['قابل للاسترداد من المشترك',fmt(a.recoverableResidual)+' ج'],
+      ['قابل للاسترداد مذكرة',fmt(a.recoverable)+' ج'],['غير قابل مذكرة',fmt(a.nonRecoverable)+' ج'],
+      ['فرق المذكرة عن المحسوب المدخل',fmt(a.diff)+' ج']]
+      .map(function(r){return '<div class="row"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';}).join('')
+    +'</div><p style="color:var(--muted)">مذكرة مراجعة فقط ('+a.explicitCount+' فاتورة مصنفة صراحة)، لا تغير الرقم الجاهز تلقائيا والقرار للمكتب.</p>';
+  var wf=waterfall(st),wmax=Math.max.apply(null,wf.map(function(w){return Math.abs(w.cumulative);}).concat([1]));
+  $('waterfall-body').innerHTML=wf.map(function(w){return bar(w.label+' (تراكمي '+fmt(w.cumulative)+')',w.amount,wmax,w.amount<0?'good':'',fmt(w.amount)+' ج');}).join('');
+  var wc=withholdingCrossCheck(st);
+  $('wht-cross-body').innerHTML=wc.rows.length?'<ul class="attn">'+wc.rows.map(function(r){
+    return '<li class="'+(r.flags.length?'bad':'good')+'">'+esc(r.ref+' '+r.party+': أساس '+fmt(r.base)+' ج، مخصوم '+fmt(r.withheld)+' ج، فواتير مطابقة '+r.matchedCount+' بصافي '+fmt(r.matchedNet)+' ج'+(r.flags.length?' — '+r.flags.join('، '):' — سليم')+(r.bucket?'، عمر معلق '+r.ageDays+' يوم ('+r.bucket+')':''))+'</li>';}).join('')+'</ul>'
+    :'<ul class="attn"><li>لا إيصالات خصم في العرض الحالي.</li></ul>';
+  $('tbl-wht-quarter').innerHTML=tableHead([['الربع'],['الطرف'],['الرقم الضريبي'],['النوع والاتجاه'],['الأساس',1],['المخصوم',1],['العدد',1]])
+    +(wc.quarters.length?'<tbody>'+wc.quarters.map(function(q){return '<tr><td>'+esc(q.quarter)+'</td><td>'+esc(q.party)+'</td><td>'+esc(q.taxId||'ناقص')+'</td><td>'+esc(WHT_EXTRA_LABEL[q.type+':'+q.direction]||q.type)+'</td><td class="num">'+fmt(q.base)+'</td><td class="num">'+fmt(q.withheld)+'</td><td class="num">'+q.count+'</td></tr>';}).join('')+'</tbody>':emptyRow(7));
+  var cc=creditChain(st);
+  $('credit-body').innerHTML=(cc.credits.length?'<ul class="attn">'+cc.credits.map(function(c){
+      return '<li class="'+(c.flags.length?'bad':'')+'">'+esc(c.ref+' مرتبط بـ '+(c.linkedRef||'لا مرجع')+': صافي '+fmt(c.net)+' ج، ضريبة '+fmt(c.vat)+' ج، عمر '+c.ageDays+' يوم ('+c.bucket+')'+(c.flags.length?' — '+c.flags.join('، '):''))+'</li>';}).join('')
+      +cc.chains.map(function(c){return '<li class="'+(c.overCredit?'bad':'good')+'">'+esc('أصل '+c.ref+': صافي '+fmt(c.originalNet)+' ج، إشعارات '+fmt(c.creditNet)+' ج، باقي '+fmt(c.remainingNet)+' ج'+(c.overCredit?' — متجاوز الأصل':''))+'</li>';}).join('')+'</ul>'
+    :'<ul class="attn"><li class="good">لا إشعارات دائنة في العرض الحالي. عند إضافتها اربطها بمرجع الفاتورة الأصلية.</li></ul>');
+  var esc2=etaEscalation(st);
+  $('escalation-body').innerHTML='<p style="color:var(--muted)">مهلة داخلية '+esc2.slaDays+' يوم، تصعيد بعد ضعفها. ليست مهلة رسمية.</p>'
+    +(esc2.queue.length?'<ul class="attn">'+esc2.queue.map(function(q){
+      return '<li class="'+(q.level==='تصعيد'?'bad':'')+'">'+esc(q.ref+' '+q.party+': '+(SALE_LABEL[q.status]||q.status)+' من '+fmtDate(q.since)+'، عمر '+q.ageDays+' يوم، '+q.level+'، مسؤول '+q.owner+(q.category?'، تصنيف '+(REJECT_CAT[q.category]||q.category):'')+(q.nextAction?'، خطوة: '+q.nextAction:''))+'</li>';}).join('')+'</ul>'
+      :'<ul class="attn"><li class="good">لا بنود في قائمة التصعيد.</li></ul>');
 }
 function handoffRows(s){
   return [
@@ -1198,6 +1370,8 @@ function handoffRows(s){
     ['ضريبة المدخلات غير المحسوبة في الرقم الجاهز لمراجعة المكتب',fmt(s.inputVatNonDeductible)+' ج'],
     ['تسويات مخرجات / مدخلات موثقة',fmt(s.outputAdjustment)+' ج / '+fmt(s.inputAdjustment)+' ج'],
     ['فحص الجاهزية قبل التسليم',readinessGate(state).ready?'جاهزة للتسليم للمكتب':'غير جاهزة — '+readinessGate(state).blockerCount+' مانع'],
+    ['مذكرة توزيع مدخلات قابلة للاسترداد (مراجعة فقط)',fmt(inputApportionment(state).recoverable)+' ج، فرق عن المحسوب '+fmt(inputApportionment(state).diff)+' ج'],
+    ['تنبيهات v4: إشعار دائن / خصم بلا مطابقة / تصعيد',creditChain(state).flagged+' / '+withholdingCrossCheck(state).flagged+' / '+etaEscalation(state).escalated],
     ['الرقم الجاهز لمراجعة المكتب ('+s.positionLabel+')',fmt(Math.abs(s.netPosition))+' ج'],
     ['إيصالات خصم: خصمناه من الموردين (منفصلة)',fmt(s.whtByUs)+' ج'],
     ['إيصالات خصم: خصمه العملاء منا  (منفصلة)',fmt(s.whtFromUs)+' ج'],
@@ -1207,7 +1381,7 @@ function handoffRows(s){
 }
 function renderHandoff(s){
   $('handoff-summary').innerHTML=handoffRows(s).map(function(r,i){
-    return '<div class="row'+(i===11?' total':'')+'"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';
+    return '<div class="row'+(i===13?' total':'')+'"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';
   }).join('')+'<p style="color:var(--muted)">تجهيز بيانات فقط SAMPLE — تقديم الإقرار مسؤولية المكتب الخارجي / المستشار الضريبي المؤهل، والنسب افتراضات قابلة للتعديل.</p>';
 }
 function renderZero(f){
@@ -1225,13 +1399,13 @@ var FIELDS={
     ['taxId','الرقم الضريبي','text'],['net','الصافي قبل الضريبة (ج)','number'],
     ['rate','نسبة الضريبة % (افتراض قابل للتعديل)','number'],
     ['status','حالة الفاتورة الإلكترونية','select',SALE_LABEL],
-    ['extra','مرجع الرفع','text'],['codeStatus','حالة كود الصنف','select',CODE_LABEL],['submittedDate','تاريخ الرفع','date'],['decisionDate','تاريخ القرار','date'],['rejectCategory','تصنيف سبب الرفض','select',REJECT_CAT],['rejectReason','سبب الرفض أو الإصلاح','text'],['nextOwner','مسؤول المتابعة','text'],['nextAction','الخطوة التالية','text'],['dueDate','موعد المتابعة','date'],['notes','ملاحظات','text']],
+    ['extra','مرجع الرفع','text'],['codeStatus','حالة كود الصنف','select',CODE_LABEL],['submittedDate','تاريخ الرفع','date'],['decisionDate','تاريخ القرار','date'],['rejectCategory','تصنيف سبب الرفض','select',REJECT_CAT],['rejectReason','سبب الرفض أو الإصلاح','text'],['nextOwner','مسؤول المتابعة','text'],['nextAction','الخطوة التالية','text'],['dueDate','موعد المتابعة','date'],['linkedRef','مرجع الفاتورة الأصلية للإشعار الدائن','text'],['notes','ملاحظات','text']],
   purchase:[
     ['date','التاريخ','date'],['ref','رقم الفاتورة','text'],['party','المورد','text'],
     ['taxId','الرقم الضريبي','text'],['net','الصافي قبل الضريبة (ج)','number'],
     ['rate','نسبة الضريبة % (افتراض قابل للتعديل)','number'],
     ['extra','ضريبة المدخلات محسوبة في الرقم الجاهز لمراجعة المكتب؟','select',{yes:'نعم',no:'لا'}],
-    ['status','حالة المستند','select',DOC_LABEL],['docRef','مرجع المستند الإلكتروني','text'],['nonDedReason','سبب عدم حساب ضريبة المدخلات إن وجد','text'],['dueDate','موعد المتابعة','date'],['notes','ملاحظات','text']],
+    ['status','حالة المستند','select',DOC_LABEL],['attribution','توزيع ضريبة المدخلات لمذكرة المراجعة','select',ATTR_LABEL],['docRef','مرجع المستند الإلكتروني','text'],['nonDedReason','سبب عدم حساب ضريبة المدخلات إن وجد','text'],['dueDate','موعد المتابعة','date'],['notes','ملاحظات','text']],
   withholding:[
     ['date','التاريخ','date'],['ref','رقم الإيصال','text'],['party','الطرف','text'],
     ['taxId','الرقم الضريبي','text'],['net','أساس الخصم (ج)','number'],
@@ -1253,7 +1427,7 @@ function openModal(entity,row){
   $('modal-title').textContent=(row?'تعديل ':'إضافة ')+ENTITY_NAME[entity]+' — SAMPLE';
   var defaults={date:'2026-01-31',net:0,rate:entity==='withholding'?1:14,
     status:entity==='sale'?'draft':(entity==='purchase'?'received':(entity==='withholding'?'pending':(entity==='adjustment'?'output':'pending'))),codeStatus:'unknown',rejectCategory:'other',
-    extra:entity==='purchase'?'yes':(entity==='withholding'?'goods:by-us':(entity==='check'?'المحاسب':'')),
+    attribution:'taxable',extra:entity==='purchase'?'yes':(entity==='withholding'?'goods:by-us':(entity==='check'?'المحاسب':'')),
     ref:entity==='check'?'missing':'',priority:'normal'};
   $('modal-fields').innerHTML=FIELDS[entity].map(function(fd){
     var key=fd[0],label=fd[1],type=fd[2],opts=fd[3];
@@ -1334,12 +1508,12 @@ $('btn-clear-filters').addEventListener('click',function(){
 function downloadBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},600);}
 $('btn-export-excel').addEventListener('click',function(){
   downloadBlob(new Blob(['\ufeff'+buildSpreadsheetML(state)],{type:'application/vnd.ms-excel;charset=utf-8'}),
-    'vat-eta-preparation-v3-'+(state.period.month||'period')+'.xls');
+    'vat-eta-preparation-v4-'+(state.period.month||'period')+'.xls');
   toast('تم تصدير تقرير Excel منسق في المتصفح.');
 });
 $('btn-export-data').addEventListener('click',function(){
   downloadBlob(new Blob(['\uFEFF'+stateToCSV(state)],{type:'text/csv;charset=utf-8'}),
-    'vat-eta-preparation-tracker-v3.csv');
+    'vat-eta-preparation-tracker-v4.csv');
   toast('تم تصدير ملف CSV، والتواريخ فيه بصيغة يوم/شهر/سنة.');
 });
 $('btn-backup').addEventListener('click',function(){
@@ -1366,7 +1540,7 @@ $('btn-save-period').addEventListener('click',function(){
     deadline:deadline,reminderDays:Math.max(0,Math.min(60,Number($('p-reminder').value)||0)),
     preparedBy:$('p-prepared').value.trim(),receivedBy:$('p-received').value.trim(),
     glOutput:$('p-gl-output').value,glInput:$('p-gl-input').value,glSales:$('p-gl-sales').value,
-    varianceNote:$('p-variance').value.trim()};
+    varianceNote:$('p-variance').value.trim(),taxableSupplies:$('p-taxable-supplies').value,exemptSupplies:$('p-exempt-supplies').value,slaDays:Math.max(1,Math.min(60,Number($('p-sla').value)||3))};
   auditLog(state,'حفظ إعدادات الفترة',fmtMonth(state.period.month));
   saveState();render();toast('تم حفظ إعدادات الفترة والموعد الداخلي.');
 });
@@ -1505,7 +1679,7 @@ $('btn-print-handoff').addEventListener('click',function(){
 $('btn-copy-handoff').addEventListener('click',function(){
   var s=summarize(currentFilter());
   var missing=state.checks.filter(function(c){return c.status!=='done'&&c.status!=='na';});
-  var text='ملف تسليم تجهيز القيمة المضافة والفوترة الإلكترونية v3'+(state.mode==='sample'?' — SAMPLE':'')+'\n'+
+  var text='ملف تسليم تجهيز القيمة المضافة والفوترة الإلكترونية v4'+(state.mode==='sample'?' — SAMPLE':'')+'\n'+
     handoffRows(s).map(function(r){return r[0]+': '+r[1];}).join('\n')+
     '\n'+deadlineInfo(state.period).label+
     '\nمستندات وبنود غير مكتملة: '+(missing.length?missing.map(function(c){return c.party+' ('+(c.extra||'—')+'، '+(fmtDate(c.date)||'—')+')';}).join('؛ '):'لا شيء')+

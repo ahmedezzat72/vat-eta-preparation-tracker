@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#0c3b2e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية v4 — استخدام حقيقي</title>
-<meta name="description" content="أداة v4 للاستخدام الحقيقي لتجهيز بيانات ضريبة القيمة المضافة وحالة الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة قبل التسليم للمكتب الخارجي. ليست إقرارا ضريبيا ولا استشارة ضريبية.">
+<title>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية v4.1 — استخدام حقيقي</title>
+<meta name="description" content="أداة v4.1 للاستخدام الحقيقي لتجهيز بيانات ضريبة القيمة المضافة وحالة الفواتير الإلكترونية وإيصالات الخصم والمستندات الناقصة قبل التسليم للمكتب الخارجي. ليست إقرارا ضريبيا ولا استشارة ضريبية.">
 <style>
 :root{
   --emerald:#0c3b2e; --emerald2:#11503e; --brass:#c9a227; --brass2:#e6c65c;
@@ -151,12 +151,18 @@ table{font-size:15px}th,td{padding:10px 12px;vertical-align:top;overflow-wrap:br
 h1,h2,h3{line-height:1.45;overflow-wrap:break-word}
 :focus-visible{outline:3px solid #b7791f;outline-offset:2px}
 @media (max-width:640px){body{font-size:15.5px}th,td{padding:8px 9px}button,.btn{padding:10px 12px}}
+input[type="date"],input[type="month"],input[type="time"],input[type="datetime-local"]{direction:ltr;text-align:right;unicode-bidi:isolate}
+input[type="date"]::-webkit-datetime-edit,input[type="month"]::-webkit-datetime-edit{direction:ltr;unicode-bidi:isolate}
+::placeholder{color:#6b7a6f;opacity:1}
+html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="month"]{color-scheme:dark}
+html[data-theme="dark"] ::placeholder{color:#a9bcb0}
+nav.tabs .wrap{scroll-padding-inline:12px;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="wrap">
-    <div class="eyebrow">أحمد عزت أحمد — محاسب · القاهرة وعن بعد <span class="badge">v4 للاستخدام الحقيقي — 31/12/2026</span></div>
+    <div class="eyebrow">أحمد عزت أحمد — محاسب · القاهرة وعن بعد <span class="badge">v4.1 للاستخدام الحقيقي — 31/12/2026</span></div>
     <h1>مكتب تجهيز القيمة المضافة والفوترة الإلكترونية</h1>
     <p>أداة لتجهيز بيانات الفترة قبل تسليمها للمكتب الخارجي: فواتير المبيعات والمشتريات، ومتابعة حالة رفع كل فاتورة إلكترونية حتى القبول أو الإصلاح،
     وإيصالات الخصم والتحصيل، والمستندات الناقصة، وملف تسليم مرتب للمكتب الخارجي، مع فحوصات الفرق الصفري قبل التسليم. التواريخ بصيغة يوم/شهر/سنة.</p>

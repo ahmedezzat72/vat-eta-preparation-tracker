@@ -73,7 +73,7 @@ check("html: localStorage + CSV + print + handoff hooks",
                               "btn-print-handoff", "@media print", "btn-copy-handoff",
                               "btn-restore", "btn-clear"]))
 check("html v4: empty start, SAMPLE opt-in, wipe type مسح, guide",
-      all(k in html for k in ["v4 للاستخدام الحقيقي — 31/12/2026", "emptyState", "sampleState",
+      all(k in html for k in ["v4.1 للاستخدام الحقيقي — 31/12/2026", "emptyState", "sampleState",
                               "إعادة تهيئة / مسح كل البيانات", "اكتب كلمة مسح بالضبط",
                               "دليل الاستخدام", "استخدام بيانات SAMPLE التجريبية الاختيارية"]))
 check("html v2: import preview/errors, Excel local, JSON, month lock",
@@ -89,7 +89,7 @@ check("html: responsive standard",
                               "min-height:44px", "font-size:16px", ".table-scroll"]))
 check("readme: live demo + v4 real-use note",
       "https://ahmedezzat72.github.io/vat-eta-preparation-tracker/" in readme
-      and "الإصدار v4 للاستخدام الحقيقي — 31/12/2026" in readme and "مسح" in readme)
+      and "الإصدار v4.1 للاستخدام الحقيقي — 31/12/2026" in readme and "مسح" in readme)
 check("html v4: apportionment wht-cross credit-chain escalation waterfall",
       all(k in html for k in ["inputApportionment", "withholdingCrossCheck", "creditChain",
                               "etaEscalation", "waterfall", "مذكرة توزيع ضريبة المدخلات",

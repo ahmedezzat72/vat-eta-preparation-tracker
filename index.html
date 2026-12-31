@@ -1727,5 +1727,71 @@ render();
 
 
 
+
+<!-- ahmed-nine-ui-2027: original lightweight ideas from NumberFlow/Motion/Magic UI/Animate UI/Affect UI/React Bits/Liquid Glass/Bezier; no React or heavy dependency -->
+<style id="ahmed-nine-ui-style">
+:root{--ahmed-ease:cubic-bezier(.22,.9,.28,1);--ahmed-spring:cubic-bezier(.34,1.35,.4,1)}
+.kpi,.kcard,.card,.panel{transition:transform .35s var(--ahmed-ease),box-shadow .35s var(--ahmed-ease),border-color .35s var(--ahmed-ease)}
+.kpi,.kcard{position:relative;overflow:hidden}
+.kpi:before,.kcard:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s var(--ahmed-ease);background:radial-gradient(220px circle at var(--ahmed-x,50%) var(--ahmed-y,50%),rgba(45,212,191,.16),transparent 65%)}
+@media(hover:hover) and (pointer:fine){.kpi:hover,.kcard:hover{transform:translateY(-3px);box-shadow:0 22px 38px -26px rgba(7,39,35,.5)}.kpi:hover:before,.kcard:hover:before{opacity:1}}
+button{transition:transform .22s var(--ahmed-ease),box-shadow .22s var(--ahmed-ease),background .22s,color .22s,border-color .22s}
+button:active{transform:scale(.975)}
+:focus-visible{outline:3px solid #2dd4bf;outline-offset:3px}
+.kpi .value,.kpi strong,.kpi b,.kcard strong,.kcard b{font-variant-numeric:tabular-nums}
+.ahmed-reveal{opacity:0;transform:translateY(16px)}
+.ahmed-reveal.ahmed-on{opacity:1;transform:none;transition:opacity .6s var(--ahmed-ease) var(--ahmed-delay,0ms),transform .6s var(--ahmed-ease) var(--ahmed-delay,0ms),box-shadow .35s var(--ahmed-ease)}
+header,.toolbar,.toolbar-card{backdrop-filter:saturate(1.15) blur(8px)}
+input[type="date"],input[type="month"],input[type="time"],input[type="datetime-local"]{direction:ltr;text-align:right;unicode-bidi:isolate}
+input[type="date"]::-webkit-datetime-edit,input[type="month"]::-webkit-datetime-edit{direction:ltr;unicode-bidi:isolate}
+html[data-theme="dark"] input[type="date"],html[data-theme="dark"] input[type="month"],body.dark input[type="date"],body.dark input[type="month"]{color-scheme:dark}
+@media(prefers-reduced-motion:reduce){.ahmed-reveal{opacity:1;transform:none}.kpi,.kcard,.card,.panel,button{transition:none!important;animation:none!important}}
+@media print{.ahmed-reveal{opacity:1!important;transform:none!important}.kpi:before,.kcard:before{display:none!important}}
+</style>
+<script id="ahmed-nine-ui-script">
+(function(){
+ if(typeof document==="undefined"||typeof window==="undefined")return;
+ var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(reduced)return;
+ var reveal=[].slice.call(document.querySelectorAll(".panel,.card,.kpi,.kcard")).filter(function(el){return !el.closest("table")}).slice(0,60);
+ reveal.forEach(function(el,i){el.classList.add("ahmed-reveal");el.style.setProperty("--ahmed-delay",Math.min(i%8,7)*45+"ms")});
+ function showAll(){reveal.forEach(function(el){el.classList.add("ahmed-on")})}
+ if("IntersectionObserver" in window){
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("ahmed-on");io.unobserve(e.target)}})},{threshold:.06,rootMargin:"0px 0px -4% 0px"});
+  reveal.forEach(function(el){io.observe(el)});setTimeout(showAll,3500);
+ }else showAll();
+ document.addEventListener("pointermove",function(e){
+  var el=e.target.closest&&e.target.closest(".kpi,.kcard");if(!el)return;
+  var r=el.getBoundingClientRect();el.style.setProperty("--ahmed-x",((e.clientX-r.left)/Math.max(r.width,1)*100)+"%");el.style.setProperty("--ahmed-y",((e.clientY-r.top)/Math.max(r.height,1)*100)+"%");
+ },{passive:true});
+ var previous=new WeakMap(),animating=new WeakSet(),timer=null;
+ function parseNum(text){
+  var clean=String(text).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d)});
+  var m=clean.match(/-?\d[\d,]*(?:\.\d+)?/);if(!m)return null;
+  var n=parseFloat(m[0].replace(/,/g,""));return isFinite(n)?{value:n,token:m[0],clean:clean}:null;
+ }
+ function animate(el){
+  if(animating.has(el)||el.children.length)return;
+  var finalText=el.textContent.trim(),parsed=parseNum(finalText);if(!parsed)return;
+  var start=previous.get(el);previous.set(el,parsed.value);
+  if(start===undefined||start===null||start===parsed.value)return;
+  var decimals=(parsed.token.split(".")[1]||"").length,t0=performance.now(),duration=620;
+  animating.add(el);
+  function frame(now){
+   var p=Math.min(1,(now-t0)/duration),eased=1-Math.pow(1-p,3),v=start+(parsed.value-start)*eased;
+   var shown=v.toLocaleString("en-US",{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
+   el.textContent=parsed.clean.replace(parsed.token,shown);
+   if(p<1)requestAnimationFrame(frame);else{el.textContent=finalText;animating.delete(el)}
+  }
+  requestAnimationFrame(frame);
+ }
+ function scan(){document.querySelectorAll(".kpi .value,.kpi strong,.kpi b,.kcard strong,.kcard b").forEach(animate)}
+ scan();
+ var roots=document.querySelectorAll(".kpis,.tiles");if(!roots.length)roots=[document.body];
+ var mo=new MutationObserver(function(){clearTimeout(timer);timer=setTimeout(scan,30)});
+ roots.forEach(function(r){mo.observe(r,{childList:true,subtree:true,characterData:true})});
+})();
+</script>
+
 </body>
 </html>
